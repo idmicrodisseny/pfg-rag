@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+
+data/raw/
+data/index/
+*.tar.gz
+*.jsonl
+
+results/*.json
+results/*.csv
+
+.vscode/
+.idea/

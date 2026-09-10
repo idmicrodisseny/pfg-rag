@@ -1,0 +1,13 @@
+llama-index>=0.11
+llama-index-vector-stores-chroma
+llama-index-embeddings-huggingface
+llama-index-llms-ollama
+chromadb>=0.5
+sentence-transformers>=3.0
+google-generativeai
+groq
+datasets
+pandas
+python-dotenv
+tqdm
+tenacity
