@@ -16,3 +16,23 @@ DISPOSITIU = "cuda"
 MIDA_FRAGMENT = 400
 SOLAPAMENT = 50
 K = 5
+
+# Ingestió: extensió dels fitxers de documentació de cada font
+EXTENSIONS_PER_FONT = {
+    "django": ".txt",   # reStructuredText amb extensió .txt
+    "drf": ".md",
+    "vue": ".md",
+    "quasar": ".md",
+    "docker": ".md",
+}
+
+# Ingestió: rutes que no són contingut de documentació sinó
+# infraestructura del lloc web (temes, compilació, instruccions internes)
+EXCLUSIONS = (
+    "django/docs/_theme/",
+    "django/docs/requirements.txt",
+    "drf/docs/theme/",
+    "quasar/docs/build/",
+    "quasar/docs/README.md",
+    "quasar/docs/AGENTS.md",
+)
