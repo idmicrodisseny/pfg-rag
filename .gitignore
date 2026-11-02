@@ -13,3 +13,10 @@ results/*.csv
 
 .vscode/
 .idea/
+/venv
+/venv312
+requirements.in
+requirements.txt
+requirements.txt
+*.bin
+/index

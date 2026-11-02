@@ -1,0 +1,15 @@
+Modelos: 2 grandes (Gemini Flash y Llama 3.3 70B) y 4 locales.
+Embeddings: e5-multilingual-base con prefijos passage: y query:.
+Fragmentación: fragmentos de 400 tokens, solapamiento de 50 y k = 5.
+Contexto de Ollama: 4.096 tokens.
+Juez: DeepSeek a temperatura 0.
+Experimento: 3 repeticiones.
+
+Métricas aprobadas por el tutor: fidelidad y relevancia son eliminatorias, coste y tiempo diferencian, y la calidad de recuperación es solo diagnóstica.
+Prompt v1: plantilla B, con frase fija de abstención y máximo 512 tokens de salida.
+Registro: SQLite con exportación a CSV/JSON.
+Arquitectura: Django para la interfaz y el motor RAG como paquete Python independiente.
+
+Entorno
+
+venv con Python 3.12, torch con CUDA para la RTX 3050 y sentence-transformers instalados.

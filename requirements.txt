@@ -1,12 +1,13 @@
-llama-index>=0.11
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0+cu124
+llama-index-core
 llama-index-vector-stores-chroma
 llama-index-embeddings-huggingface
 llama-index-llms-ollama
 chromadb>=0.5
 sentence-transformers>=3.0
-google-generativeai
+google-genai
 groq
-datasets
 pandas
 python-dotenv
 tqdm
