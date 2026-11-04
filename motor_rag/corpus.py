@@ -1,6 +1,8 @@
 import re
 
 from llama_index.core import Document
+from llama_index.core.node_parser import SentenceSplitter
+from transformers import AutoTokenizer
 
 from . import config
 
@@ -78,3 +80,13 @@ def carregar_corpus(fonts=None):
             ))
 
     return documents
+
+def fragmentar(documents):
+    """Divideix els documents en fragments de MIDA_FRAGMENT tokens del model d'embeddings."""
+    tokenitzador = AutoTokenizer.from_pretrained(config.MODEL_EMBEDDINGS)
+    divisor = SentenceSplitter(
+        chunk_size=config.MIDA_FRAGMENT,
+        chunk_overlap=config.SOLAPAMENT,
+        tokenizer=lambda text: tokenitzador.encode(text, add_special_tokens=False),
+    )
+    return divisor.get_nodes_from_documents(documents, show_progress=True)

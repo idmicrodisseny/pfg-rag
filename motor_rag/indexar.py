@@ -1,0 +1,19 @@
+import time
+
+import torch
+
+from . import config
+from .corpus import carregar_corpus, fragmentar
+from .recuperacio import construir_index
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    fragments = fragmentar(carregar_corpus())
+    t1 = time.perf_counter()
+    construir_index(fragments)
+    t2 = time.perf_counter()
+
+    print(f"Fragments indexats: {len(fragments)}")
+    print(f"Dispositiu: {config.DISPOSITIU} ({torch.cuda.get_device_name(0)})")
+    print(f"Temps de fragmentació: {t1 - t0:.1f} s")
+    print(f"Temps d'indexació: {t2 - t1:.1f} s")
