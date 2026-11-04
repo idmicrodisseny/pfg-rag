@@ -5,6 +5,8 @@ import torch
 from . import config
 from .corpus import carregar_corpus, fragmentar
 from .recuperacio import construir_index
+from .recuperacio import _client
+
 
 if __name__ == "__main__":
     t0 = time.perf_counter()
@@ -17,3 +19,4 @@ if __name__ == "__main__":
     print(f"Dispositiu: {config.DISPOSITIU} ({torch.cuda.get_device_name(0)})")
     print(f"Temps de fragmentació: {t1 - t0:.1f} s")
     print(f"Temps d'indexació: {t2 - t1:.1f} s")
+    print(f"Fragments desats a Chroma: {_client().get_collection(config.COLLECCIO).count()}")
