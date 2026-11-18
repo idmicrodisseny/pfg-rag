@@ -1,0 +1,780 @@
+{
+  "versio": "v0",
+  "estat": "esborrany final - dificultat revisada (pas 5); pendent de congelar com a v1",
+  "data": "2026-11-12",
+  "preguntes": [
+    {
+      "id": "F1",
+      "pregunta": "Which Python versions are supported by Django 5.2?",
+      "tipus": "factual",
+      "dificultat": "baixa",
+      "tecnologies": [
+        "django"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "django/docs/faq/install.txt",
+        "django/docs/releases/5.2.txt"
+      ],
+      "resposta_referencia": "Django 5.2 supports Python 3.10, 3.11, 3.12, 3.13 and 3.14; support for Python 3.14 was added in Django 5.2.8. Only the latest micro release of each Python series is officially supported.",
+      "punts_clau": [
+        "Python 3.10 to 3.14",
+        "3.14 added in 5.2.8",
+        "only the latest micro release of each series is officially supported"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F2",
+      "pregunta": "How can I read the value of a Quasar brand color such as `primary` from JavaScript code?",
+      "tipus": "factual",
+      "dificultat": "baixa",
+      "tecnologies": [
+        "quasar"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "quasar/docs/src/pages/style/color-palette/color-palette.md"
+      ],
+      "resposta_referencia": "Use Quasar's getCssVar helper: import { getCssVar } from 'quasar' and call getCssVar('primary'). It optionally accepts an element as second argument (default document.body) from which the CSS custom property is read. It wraps getComputedStyle(...).getPropertyValue('--q-primary').",
+      "punts_clau": [
+        "getCssVar imported from 'quasar'",
+        "getCssVar('primary') returns the color value",
+        "optional element argument, default document.body",
+        "equivalent to reading the --q-primary CSS variable"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F3",
+      "pregunta": "Which Dockerfile syntax allows a `RUN` instruction to use the host's SSH agent, for example to clone a private repository during the build?",
+      "tipus": "factual",
+      "dificultat": "baixa",
+      "tecnologies": [
+        "docker"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "docker/content/manuals/build/building/secrets.md",
+        "docker/content/manuals/build/ci/github-actions/secrets.md",
+        "docker/content/reference/compose-file/build.md"
+      ],
+      "resposta_referencia": "Use an SSH mount on the RUN instruction: RUN --mount=type=ssh <command> (an id can be given, e.g. --mount=type=ssh,id=myproject). The SSH agent socket or key must be passed to the build with the --ssh flag, e.g. docker buildx build --ssh default . (or the ssh option in Compose or Bake). Cloning private Git repositories is the typical use case.",
+      "punts_clau": [
+        "RUN --mount=type=ssh",
+        "the build must receive the socket with --ssh (e.g. --ssh default)",
+        "used to clone private Git repositories"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F4",
+      "pregunta": "In DRF's `PageNumberPagination`, which attributes control the default page size, let the client choose a different page size, and limit the maximum?",
+      "tipus": "factual",
+      "dificultat": "baixa",
+      "tecnologies": [
+        "drf"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "drf/docs/api-guide/pagination.md"
+      ],
+      "resposta_referencia": "page_size sets the page size (overriding the PAGE_SIZE setting, which it defaults to); page_size_query_param names a query parameter that lets the client set the page size per request (default None, so the client cannot control it); max_page_size sets the maximum allowed requested page size and is only valid if page_size_query_param is also set. They are set by subclassing PageNumberPagination.",
+      "punts_clau": [
+        "page_size (defaults to PAGE_SIZE)",
+        "page_size_query_param, None by default",
+        "max_page_size, only valid with page_size_query_param",
+        "configured by subclassing the pagination class"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F5",
+      "pregunta": "Which third-party package does the DRF documentation recommend to allow a frontend served from another origin to call the API (CORS)?",
+      "tipus": "factual",
+      "dificultat": "baixa",
+      "tecnologies": [
+        "drf",
+        "vue"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "drf/docs/topics/ajax-csrf-cors.md"
+      ],
+      "resposta_referencia": "The django-cors-headers package, maintained by Adam Johnson, which is known to work correctly with REST framework. The documentation recommends handling CORS by adding the required response headers in middleware, so it works transparently without changing the views.",
+      "punts_clau": [
+        "django-cors-headers",
+        "CORS handled in middleware",
+        "no changes needed in the views"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F6",
+      "pregunta": "How do I run Django database migrations inside a Docker Compose service that is already running?",
+      "tipus": "factual",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "django",
+        "docker"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "docker/content/manuals/compose/gettingstarted.md",
+        "django/docs/ref/django-admin.txt"
+      ],
+      "resposta_referencia": "Use docker compose exec, which runs a command inside an already-running container without starting a new one, together with Django's migrate command: docker compose exec <service> python manage.py migrate (e.g. service web). migrate synchronizes the database state with the current set of models and migrations.",
+      "punts_clau": [
+        "docker compose exec runs in the running container",
+        "python manage.py migrate",
+        "migrate syncs the database with models and migrations"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F7",
+      "pregunta": "What value should the `HOST` of a Django database connection have when PostgreSQL runs as another service in the same Docker Compose project, and why?",
+      "tipus": "factual",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "django",
+        "docker"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "docker/content/manuals/compose/how-tos/networking.md",
+        "docker/content/guides/django.md",
+        "django/docs/ref/settings.txt"
+      ],
+      "resposta_referencia": "HOST should be the name of the database service in the Compose file (e.g. db), not localhost. Compose attaches all services to a default network where each service is discoverable by its service name through an internal DNS. Container IPs change when containers are recreated, so services must be referenced by name. In Django an empty HOST means localhost, which would point to the web container itself. The Docker Django guide passes POSTGRES_HOST=db and reads it in DATABASES['default']['HOST'].",
+      "punts_clau": [
+        "the database service name (e.g. db)",
+        "Compose default network with DNS by service name",
+        "do not use IPs: they change on recreation",
+        "empty HOST / localhost points to the container itself"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "F8",
+      "pregunta": "What do I need to add to a Django project, and which command must I run, to use DRF's `TokenAuthentication`?",
+      "tipus": "factual",
+      "dificultat": "baixa",
+      "tecnologies": [
+        "drf",
+        "django"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "drf/docs/api-guide/authentication.md"
+      ],
+      "resposta_referencia": "Include TokenAuthentication in the authentication classes (e.g. DEFAULT_AUTHENTICATION_CLASSES) and add 'rest_framework.authtoken' to INSTALLED_APPS, then run manage.py migrate, because the authtoken app provides database migrations. Tokens must then be created for users (e.g. Token.objects.create(user=...) or a post_save signal), and clients send them in the Authorization header as 'Token <key>'.",
+      "punts_clau": [
+        "TokenAuthentication in the authentication classes",
+        "'rest_framework.authtoken' in INSTALLED_APPS",
+        "run manage.py migrate",
+        "create tokens; header Authorization: Token <key>"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C1",
+      "pregunta": "What is the difference between `ref()` and `reactive()` in Vue 3?",
+      "tipus": "comparativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "vue"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "vue/src/guide/essentials/reactivity-fundamentals.md"
+      ],
+      "resposta_referencia": "ref() wraps any value in a ref object accessed through .value in JavaScript (automatically unwrapped in templates); non-primitive values inside a ref are made deeply reactive via reactive(). reactive() returns a reactive proxy of an object and has limitations: it only works with object types (objects, arrays, Map, Set) and not primitives; the whole object cannot be replaced without losing the reactivity connection; and destructuring its primitive properties or passing them to functions loses reactivity. Because of these limitations Vue recommends ref() as the primary API for declaring reactive state.",
+      "punts_clau": [
+        "ref accepts any value type, reactive only object types",
+        "ref is accessed via .value (unwrapped in templates)",
+        "replacing or destructuring a reactive object loses reactivity",
+        "ref() is the recommended primary API"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C2",
+      "pregunta": "What is the difference between `markRaw()` and `toRaw()` in Vue 3, and when should each be used?",
+      "tipus": "comparativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "vue"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "vue/src/api/reactivity-advanced.md"
+      ],
+      "resposta_referencia": "toRaw() returns the original object behind a proxy created by reactive(), readonly(), shallowReactive() or shallowReadonly(); it is an escape hatch to temporarily read without proxy tracking overhead or write without triggering changes, and holding a persistent reference to the raw object is not recommended. markRaw() marks an object so that it will never be converted to a proxy, even when nested inside a reactive object; it is used for values that should not be reactive, such as complex third-party class instances or Vue component objects, or to improve performance with large immutable data. The opt-out of markRaw is only at the root level, so nested objects can still be proxied, which can cause identity hazards.",
+      "punts_clau": [
+        "toRaw returns the original object of an existing proxy",
+        "toRaw is a temporary escape hatch; do not keep persistent references",
+        "markRaw prevents an object from ever becoming a proxy",
+        "markRaw for third-party class instances / component objects; only root level (identity hazards)"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C3",
+      "pregunta": "What are the differences between named volumes and bind mounts in Docker, and when is each recommended?",
+      "tipus": "comparativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "docker"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "docker/content/manuals/engine/storage/volumes.md",
+        "docker/content/manuals/engine/storage/bind-mounts.md"
+      ],
+      "resposta_referencia": "A bind mount mounts a file or directory of the host machine into the container, so it depends on the host's directory structure and OS. A volume is a directory created and managed by Docker within its own storage area, isolated from the host's core functionality. Volumes are the preferred mechanism for persisting data generated and used by containers: they are easier to back up or migrate, can be managed with the Docker CLI or API, work on Linux and Windows containers, can be shared more safely among containers, can be pre-populated and suit high-performance I/O. Bind mounts are appropriate when files must be accessed from both the host and the container, such as sharing source code or build artifacts in development, persisting generated files onto the host, or sharing configuration files from the host.",
+      "punts_clau": [
+        "bind mount = host path mounted into the container; volume = storage managed by Docker",
+        "volumes are the preferred mechanism for persistent data",
+        "volume advantages: backup/migration, CLI management, safer sharing",
+        "bind mounts when the host needs access: source code in development, config files"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C4",
+      "pregunta": "What is the difference between static files and media files in Django, and how do `STATIC_ROOT` and `MEDIA_ROOT` differ?",
+      "tipus": "comparativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "django"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "fitxers_font": [
+        "django/docs/ref/settings.txt",
+        "django/docs/topics/files.txt",
+        "django/docs/howto/static-files/index.txt"
+      ],
+      "resposta_referencia": "Static files are the application's own assets such as JavaScript, CSS and images, managed by the staticfiles app; media files are files uploaded by users and handled through Django's file APIs and storage. STATIC_ROOT is the absolute path of the directory where collectstatic collects static files for deployment; it should be an initially empty destination directory and not a place to store static files permanently. MEDIA_ROOT is the absolute path of the directory that holds user-uploaded files, used by default file storage together with MEDIA_URL. The two settings must have different values. In development, media files can be served from MEDIA_ROOT with django.views.static.serve (the static() helper in the URLconf).",
+      "punts_clau": [
+        "static = app assets (JS, CSS); media = user-uploaded files",
+        "STATIC_ROOT = destination of collectstatic, not permanent storage",
+        "MEDIA_ROOT = directory for uploaded files (with MEDIA_URL)",
+        "MEDIA_ROOT and STATIC_ROOT must be different"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C5",
+      "pregunta": "How does DRF's `Response` differ from Django's `HttpResponse` and `JsonResponse`?",
+      "tipus": "comparativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "drf",
+        "django"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "drf/docs/api-guide/responses.md",
+        "django/docs/ref/request-response.txt"
+      ],
+      "resposta_referencia": "DRF's Response subclasses Django's SimpleTemplateResponse and is created with unrendered data made of native Python primitives (for example serializer output) instead of rendered content; DRF uses HTTP content negotiation to choose a renderer and render it into the content type requested by the client (JSON, browsable API, etc.). It should be returned from APIView or @api_view views. HttpResponse is instantiated with already rendered content. JsonResponse is an HttpResponse subclass that JSON-encodes its data, a dict by default, and sets the Content-Type to application/json, always producing JSON without content negotiation. Regular HttpResponse objects can still be returned from DRF views.",
+      "punts_clau": [
+        "Response takes unrendered primitive data",
+        "content negotiation chooses the renderer/format",
+        "HttpResponse takes rendered content; JsonResponse always JSON (application/json, dict by default)",
+        "Response used with APIView / @api_view"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C6",
+      "pregunta": "What is the difference between paginating with Django's `Paginator` and with DRF's pagination classes in an API view?",
+      "tipus": "comparativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "drf",
+        "django"
+      ],
+      "integracio": true,
+      "cas_real": true,
+      "fitxers_font": [
+        "django/docs/topics/pagination.txt",
+        "drf/docs/api-guide/pagination.md"
+      ],
+      "resposta_referencia": "Django's Paginator splits a list or queryset into Page objects that the view or template uses explicitly, for example passing page_obj to a template with previous/next links (ListView adds paginator and page_obj to the context). DRF's pagination classes (PageNumberPagination, LimitOffsetPagination, CursorPagination) build paginated API responses that include the pagination links in the response content, e.g. count, next, previous and results. They are configured globally with DEFAULT_PAGINATION_CLASS and PAGE_SIZE or per view, and pagination is applied automatically only in generic views and viewsets; with a plain APIView the pagination API must be called manually. PageNumberPagination itself uses Django's Paginator internally (django_paginator_class).",
+      "punts_clau": [
+        "Django Paginator produces Page objects used by views/templates",
+        "DRF classes return API responses with count/next/previous/results",
+        "DRF configured with DEFAULT_PAGINATION_CLASS and PAGE_SIZE; automatic only in generic views/viewsets",
+        "PageNumberPagination uses Django's Paginator internally"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C7",
+      "pregunta": "What are the differences between running a containerized Django app with `runserver` and with Gunicorn, and which should be used in production?",
+      "tipus": "comparativa",
+      "dificultat": "alta",
+      "tecnologies": [
+        "django",
+        "docker"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "docker/content/guides/django.md",
+        "django/docs/ref/django-admin.txt",
+        "django/docs/howto/deployment/wsgi/gunicorn.txt"
+      ],
+      "resposta_referencia": "runserver is Django's lightweight development server: it reloads automatically on code changes, but it has not gone through security audits or performance tests and must not be used in production. Gunicorn is a pure-Python WSGI server, started by pointing it to the project's WSGI application (e.g. gunicorn myapp.wsgi:application), and is the one to use in production. In the Docker Django guide the production stage runs Gunicorn with --bind 0.0.0.0:8000 and requires rebuilding the image to pick up code changes, while a separate development stage runs python manage.py runserver 0.0.0.0:8000 and Compose Watch syncs the files so the server reloads.",
+      "punts_clau": [
+        "runserver = development server with auto-reload",
+        "runserver is not suitable for production (no security audits / performance tests)",
+        "Gunicorn = WSGI server for production, gunicorn <project>.wsgi",
+        "multi-stage Dockerfile: development stage with runserver, production stage with Gunicorn"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "C8",
+      "pregunta": "What changes when a Django application defined in a Compose file is deployed with `docker stack deploy` on Docker Swarm instead of `docker compose up`?",
+      "tipus": "comparativa",
+      "dificultat": "alta",
+      "tecnologies": [
+        "docker",
+        "django"
+      ],
+      "integracio": true,
+      "cas_real": true,
+      "fitxers_font": [
+        "docker/content/manuals/engine/swarm/stack-deploy.md"
+      ],
+      "resposta_referencia": "docker compose up deploys all services to a single node and does not use swarm mode, even if the engine is in swarm mode. docker stack deploy requires a Docker Engine in swarm mode and deploys the stack described by the Compose file as swarm services across the swarm's nodes. Because a swarm consists of multiple engines, a registry is required to distribute images, and the build option is ignored ('Ignoring unsupported options: build'), so images must be built and pushed to the registry first. Networks, volumes and services are prefixed with the stack name, and the stack is managed with docker stack services and removed with docker stack rm.",
+      "punts_clau": [
+        "Compose deploys to a single node and does not use swarm mode",
+        "stack deploy needs swarm mode and creates services across nodes",
+        "a registry is needed and build is ignored: build and push images first",
+        "resources prefixed with the stack name; docker stack services / rm"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E1",
+      "pregunta": "What does Django's `collectstatic` command do and when does it need to be run?",
+      "tipus": "explicativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "django"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "fitxers_font": [
+        "django/docs/ref/contrib/staticfiles.txt",
+        "django/docs/howto/static-files/deployment.txt"
+      ],
+      "resposta_referencia": "collectstatic, provided by django.contrib.staticfiles, collects the static files from each application and any other configured locations into STATIC_ROOT, a single location that can easily be served in production. Files are searched with the enabled finders (STATICFILES_FINDERS); duplicate names are resolved like templates, the first file found wins. On later runs, files are only copied if they are newer than the copy in STATIC_ROOT, and --clear removes stale files. It is run when deploying and whenever the static files change; the web server is then configured to serve STATIC_ROOT under STATIC_URL (or the files are pushed to a static file server or CDN storage).",
+      "punts_clau": [
+        "copies static files from apps and other locations into STATIC_ROOT",
+        "uses the static file finders; first file found wins on duplicates",
+        "run on deployment and whenever static files change",
+        "the web server then serves STATIC_ROOT under STATIC_URL"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E2",
+      "pregunta": "How does Docker's build cache decide whether to reuse a layer, and why can a change in `requirements.txt` not be reflected in the image?",
+      "tipus": "explicativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "docker"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "docker/content/manuals/build/cache/invalidation.md",
+        "docker/content/manuals/build/cache/optimize.md"
+      ],
+      "resposta_referencia": "For each Dockerfile instruction the builder checks whether a cached layer matches it exactly; once the cache is invalidated, all subsequent instructions are rebuilt. For ADD, COPY and RUN with bind mounts it computes a checksum from the metadata of the involved files (not their mtime), but for other RUN instructions only the command string is compared and the files in the container are not examined. Therefore, if requirements.txt changes but the instruction that installs the dependencies and the layers before it are unchanged (for example the file is not copied in a preceding COPY), the cached layer is reused and the image keeps the old packages; RUN cache is not invalidated automatically between builds. To force re-execution, change a previous layer (e.g. COPY the dependency file before installing), prune the build cache with docker builder prune, or use --no-cache or --no-cache-filter. Copying the dependency files first and installing them before copying the rest of the code keeps the cache efficient.",
+      "punts_clau": [
+        "each instruction is matched against cached layers; after a miss everything below is rebuilt",
+        "COPY/ADD use a checksum of the files' metadata; RUN only compares the command string",
+        "an unchanged RUN pip install line reuses the old layer",
+        "force with a changed previous layer, docker builder prune, --no-cache / --no-cache-filter"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E3",
+      "pregunta": "How does `v-model` work on a custom Vue 3 component, and how can several values be bound with `v-model` arguments?",
+      "tipus": "explicativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "vue"
+      ],
+      "integracio": false,
+      "cas_real": true,
+      "fitxers_font": [
+        "vue/src/guide/components/v-model.md"
+      ],
+      "resposta_referencia": "Since Vue 3.4 the recommended approach is the defineModel() macro, which returns a ref that acts as a two-way binding between the parent value and a local one. Under the hood the compiler expands it into a prop named modelValue and an update:modelValue event emitted when the local value changes, so v-model=\"foo\" on the component is equivalent to :modelValue=\"foo\" plus @update:modelValue. Without the macro, the component declares the modelValue prop and emits update:modelValue (or uses a writable computed). v-model can take an argument, e.g. v-model:title, supported in the child with defineModel('title') (prop title and event update:title). Using several arguments, e.g. v-model:first-name and v-model:last-name, creates multiple v-model bindings on one component, each syncing a different prop.",
+      "punts_clau": [
+        "defineModel() (Vue 3.4+) returns a two-way bound ref",
+        "expands to the modelValue prop and the update:modelValue event",
+        "v-model:title is handled with defineModel('title')",
+        "several v-model arguments give multiple bindings, one per prop"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E4",
+      "pregunta": "What are Quasar boot files, what do they receive, and when are they executed?",
+      "tipus": "explicativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "quasar"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "fitxers_font": [
+        "quasar/docs/src/pages/quasar-cli-vite/boot-files.md"
+      ],
+      "resposta_referencia": "Boot files are JavaScript files in /src/boot that run code before the root Vue app instance is instantiated, used for example to initialize libraries, interfere with Vue Router, inject properties into the Vue app or configure an HTTP client. They optionally export a function, usually with defineBoot, which may be async or return a Promise; Quasar calls it while booting the app and passes an object with app (Vue app instance), router (Vue Router instance), store (Pinia instance, if the project uses Pinia), ssrContext (server-side only), urlPath, publicPath and redirect. They are created with quasar new boot <name> and must be registered in the boot array of the quasar.config file.",
+      "punts_clau": [
+        "run before the root Vue app is instantiated",
+        "the exported function (defineBoot) receives app, router, store, ssrContext, urlPath, publicPath, redirect",
+        "can be async / return a Promise",
+        "created with quasar new boot and registered in the boot array of quasar.config"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E5",
+      "pregunta": "Why does DRF return 401 for some authentication failures and 403 for others, and where can a Quasar app centralize the handling of these error responses for all its API calls?",
+      "tipus": "explicativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "drf",
+        "quasar"
+      ],
+      "integracio": true,
+      "cas_real": true,
+      "nota": "Reformulada el 13-11-2026: la versió original demanava com ho detecta un frontal Vue, però el corpus de Vue/Quasar no parla de 401 ni de testimonis caducats",
+      "fitxers_font": [
+        "drf/docs/api-guide/authentication.md",
+        "quasar/docs/src/pages/quasar-cli-vite/fetching-data.md"
+      ],
+      "resposta_referencia": "When an unauthenticated request is denied permission, DRF can return 401 Unauthorized or 403 Forbidden depending on the authentication scheme: the first authentication class set on the view decides. 401 responses always include a WWW-Authenticate header telling the client how to authenticate (e.g. 'WWW-Authenticate: Token' for TokenAuthentication, or Basic), while 403 responses do not; SessionAuthentication, for instance, returns 403. If a request authenticates successfully but is still denied permission, the response is always 403. A failed authentication attempt (AuthenticationFailed) returns an error immediately, regardless of permissions. In Quasar, the recommended place to centralize this is a shared API client created once in a boot file (e.g. apiFetch with ofetch.create or axios.create, with the base URL), where interceptors such as onResponse can be added; the client throws on error responses, which components can catch to show a notification.",
+      "punts_clau": [
+        "the first authentication class on the view decides 401 vs 403",
+        "401 includes WWW-Authenticate (e.g. Token); 403 does not; SessionAuthentication gives 403",
+        "authenticated but not permitted is always 403",
+        "Quasar: shared API client in a boot file with interceptors; it throws on error responses"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E6",
+      "pregunta": "Why must a Django development server inside a container listen on `0.0.0.0` instead of `127.0.0.1` to be reachable through a published port?",
+      "tipus": "explicativa",
+      "dificultat": "alta",
+      "tecnologies": [
+        "django",
+        "docker"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "django/docs/ref/django-admin.txt",
+        "docker/content/guides/django.md",
+        "docker/content/manuals/engine/network/port-publishing.md"
+      ],
+      "resposta_referencia": "runserver listens by default on 127.0.0.1, which is not accessible from other machines; to make it reachable from outside, it must listen on its network IP, 0 (shortcut for 0.0.0.0), 0.0.0.0 or ::. Inside a container, 127.0.0.1 is the container's own loopback interface, so connections forwarded from a port published on the host (e.g. -p 8000:8000 or ports: '8000:8000') do not reach a server bound only to it. For this reason the Docker Django guide runs python manage.py runserver 0.0.0.0:8000 in development and gunicorn --bind 0.0.0.0:8000 in production.",
+      "punts_clau": [
+        "runserver defaults to 127.0.0.1, not accessible from other machines",
+        "0.0.0.0 (or 0) makes the server listen on all interfaces",
+        "inside a container 127.0.0.1 is the container's own loopback",
+        "the Docker Django guide uses runserver 0.0.0.0:8000 / gunicorn --bind 0.0.0.0:8000"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E7",
+      "pregunta": "How does server-side pagination in Quasar's `QTable` work, and how can it be connected to a paginated DRF endpoint?",
+      "tipus": "explicativa",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "quasar",
+        "drf"
+      ],
+      "integracio": true,
+      "cas_real": true,
+      "fitxers_font": [
+        "quasar/docs/src/pages/vue-components/table.md",
+        "drf/docs/api-guide/pagination.md"
+      ],
+      "resposta_referencia": "QTable switches to server-side pagination, sorting and filtering when its pagination prop contains rowsNumber, the total number of rows, which it needs to render the pagination links and which must be updated if filtering changes it. The table emits a @request event whenever the page, sorting or filter changes, and the handler fetches only that page from the server; the loading prop should be set while the request is in progress. The pagination object holds page, rowsPerPage, sortBy and descending. With DRF's PageNumberPagination the request uses the page query parameter (and a page size parameter if page_size_query_param is enabled, limited by max_page_size), and the response contains count, next, previous and results, so count can feed rowsNumber and results the table rows.",
+      "punts_clau": [
+        "pagination prop with rowsNumber enables server-side mode",
+        "@request event fires on page/sort/filter change; fetch that page; use loading",
+        "DRF PageNumberPagination: ?page= (and page_size_query_param for the page size)",
+        "response count -> rowsNumber, results -> rows"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "E8",
+      "pregunta": "How can a multi-stage Docker build be used to build a Quasar SPA and serve only the compiled files?",
+      "tipus": "explicativa",
+      "dificultat": "alta",
+      "tecnologies": [
+        "docker",
+        "quasar"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "docker/content/manuals/build/building/multi-stage.md",
+        "docker/content/guides/vuejs.md",
+        "quasar/docs/src/pages/quasar-cli-vite/developing-spa/deploying.md"
+      ],
+      "resposta_referencia": "A multi-stage build uses several FROM instructions, each starting a new stage, and copies only the needed artifacts from one stage to another, leaving everything else out of the final image. For a frontend SPA, a first stage based on a Node.js image copies the package files, installs the dependencies and builds the app; a second stage based on a web server image such as Nginx copies only the build output from the first stage (COPY --from=builder) into the served directory, with its own Nginx configuration. For Quasar the build command is quasar build, which by default writes the production files to /dist/spa (or build.distDir); they must be served over HTTP, and with Vue Router history mode the server needs a fallback to index.html (e.g. try_files ... /index.html in Nginx).",
+      "punts_clau": [
+        "several FROM stages; copy only artifacts into the final stage",
+        "Node stage: install dependencies and build; Nginx stage: COPY --from=builder the output",
+        "quasar build outputs to /dist/spa",
+        "history mode needs an index.html fallback in the web server"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S1",
+      "pregunta": "How should Docker Compose be configured to run a Django project with a PostgreSQL database, including the services and the storage for static and media files?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "django",
+        "docker"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "docker/content/guides/django.md",
+        "django/docs/howto/deployment/checklist.txt",
+        "docker/content/manuals/engine/storage/volumes.md"
+      ],
+      "resposta_referencia": "The Docker Django guide defines two services in compose.yaml: web, built from the project's Dockerfile, publishing port 8000 and receiving the database settings as environment variables (POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST=db, POSTGRES_PORT), and db, a PostgreSQL image whose data is persisted in a named volume (db-data:/var/lib/postgresql), with port 5432 only exposed to the Compose network and a pg_isready healthcheck so that web starts with depends_on condition service_healthy. Django's DATABASES setting uses the postgresql engine and reads these variables. Static files are served automatically only by the development server; in production STATIC_ROOT must be defined and collectstatic copies the files there to be served by the web server. Media files are user uploads, untrusted (the web server must never interpret them) and need a backup strategy. Data that must persist, such as the database or uploaded files, should be stored in volumes, the preferred mechanism for persisting container data and easier to back up.",
+      "punts_clau": [
+        "web + db services; database settings passed as environment variables with HOST = db",
+        "PostgreSQL data in a named volume; healthcheck + depends_on service_healthy",
+        "static files: STATIC_ROOT + collectstatic, served by the web server in production",
+        "media files: untrusted, need persistence/backups, use volumes"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S2",
+      "pregunta": "What should be checked and changed in a Django project's settings before deploying it to production?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "django"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "fitxers_font": [
+        "django/docs/howto/deployment/checklist.txt"
+      ],
+      "resposta_referencia": "Run manage.py check --deploy against the production settings and switch from runserver to a production-ready WSGI or ASGI server. Critical settings: SECRET_KEY must be a large random value kept secret (e.g. loaded from an environment variable, not committed) and DEBUG must never be enabled in production because it leaks source code, settings and other information. Environment-specific settings: ALLOWED_HOSTS is required when DEBUG is False; DATABASES and CACHES for the production services; EMAIL_BACKEND and SERVER_EMAIL; STATIC_ROOT and STATIC_URL so that collectstatic can copy the static files; MEDIA_ROOT and MEDIA_URL, treating uploads as untrusted. With HTTPS enforced site-wide, enable CSRF_COOKIE_SECURE and SESSION_COOKIE_SECURE. Performance and error reporting: CONN_MAX_AGE for persistent connections, the cached template loader, LOGGING, and ADMINS/MANAGERS for error notifications.",
+      "punts_clau": [
+        "run manage.py check --deploy; do not use runserver",
+        "SECRET_KEY secret and random; DEBUG = False",
+        "ALLOWED_HOSTS, DATABASES, STATIC_ROOT/MEDIA_ROOT per environment",
+        "HTTPS with CSRF_COOKIE_SECURE and SESSION_COOKIE_SECURE; logging and error reporting"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S3",
+      "pregunta": "What are the main changes required to upgrade a project from @quasar/app-vite v2 to v3?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "quasar"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "nota": "Reformulada el 12-11-2026: el corpus no conté la guia Quasar 1 -> 2",
+      "fitxers_font": [
+        "quasar/docs/src/pages/quasar-cli-vite/upgrade-guide.md"
+      ],
+      "resposta_referencia": "Main breaking changes: imports from '#q-app/wrappers' must be replaced with '#q-app'; process.env is replaced by import.meta.env, with a configurable prefix for client-side env variables and new dotenv file support (also usable in the quasar.config file), so quasar.config > env is used by the dotenv support and build > rawDefine is replaced by build > define and defineEnv; <% if (process.env.X) %> in index.html no longer works and uses HTML constant replacement; build > vueOptionsAPI is now false by default, so it must be set to true if packages use the Options API; the quasar.config file can only have .js or .ts extensions; each Quasar mode installs its dependencies under its /src-<mode> folder; esbuild is replaced by Rolldown for the /src-<mode> files, which affects the extendX() methods; and redirect() in boot files and preFetch must be followed by an immediate return. The CLI requires a modern Node.js (v22+).",
+      "punts_clau": [
+        "'#q-app/wrappers' -> '#q-app'",
+        "process.env -> import.meta.env, new dotenv support, build.define/defineEnv",
+        "vueOptionsAPI false by default; quasar.config only .js/.ts",
+        "mode dependencies under /src-<mode>; esbuild -> Rolldown; return right after redirect()"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S4",
+      "pregunta": "What are the steps to expose a Django model as a full CRUD API with DRF using a serializer, a viewset and a router?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "drf"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "fitxers_font": [
+        "drf/docs/api-guide/serializers.md",
+        "drf/docs/api-guide/viewsets.md",
+        "drf/docs/api-guide/routers.md"
+      ],
+      "resposta_referencia": "1) Create a ModelSerializer with an inner Meta class giving the model and the fields; it generates the fields and validators from the model and includes default create() and update(). 2) Create a ModelViewSet with at least queryset and serializer_class; it provides the list, retrieve, create, update, partial_update and destroy actions. 3) Register the viewset in a router (SimpleRouter or DefaultRouter) with router.register(prefix, viewset[, basename]) and include router.urls in the URL conf; the prefix must not end with a slash and basename is required if the viewset has no queryset attribute. The router generates the list and detail URL patterns (e.g. ^users/$ named user-list and ^users/{pk}/$ named user-detail).",
+      "punts_clau": [
+        "ModelSerializer with Meta model and fields (default create/update)",
+        "ModelViewSet with queryset and serializer_class gives the six CRUD actions",
+        "router.register(prefix, viewset) and router.urls",
+        "generated list and detail routes (e.g. user-list, user-detail)"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S5",
+      "pregunta": "What are the different levels at which input data can be validated in a DRF serializer, and how is each implemented?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "drf"
+      ],
+      "integracio": false,
+      "cas_real": false,
+      "fitxers_font": [
+        "drf/docs/api-guide/serializers.md",
+        "drf/docs/api-guide/validators.md"
+      ],
+      "resposta_referencia": "Validation runs when is_valid() is called (errors are then in .errors, or is_valid(raise_exception=True) raises ValidationError). Field-level validation: a validate_<field_name>(self, value) method that returns the validated value or raises serializers.ValidationError, similar to Django forms' clean_<field_name>. Object-level validation: a validate(self, data) method that receives the dictionary of field values, for checks involving several fields, returning the data or raising ValidationError. Validators: reusable validators declared on a field (validators=[...]) or on the inner Meta class for the whole set of fields, such as UniqueTogetherValidator; DRF also provides UniqueValidator and the UniqueForDate/Month/Year validators. Unlike Django's ModelForm, validation is performed entirely on the serializer, not on the model instance; ModelSerializer generates validators automatically from the model.",
+      "punts_clau": [
+        "is_valid() triggers validation (.errors / raise_exception)",
+        "validate_<field_name> for field-level validation",
+        "validate(data) for object-level validation across fields",
+        "validators on fields or in Meta (UniqueTogetherValidator, UniqueValidator); validation entirely on the serializer"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S6",
+      "pregunta": "What must be configured on both the DRF backend and a Quasar frontend served from another origin so that the SPA can authenticate with tokens and call the API?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "drf",
+        "quasar"
+      ],
+      "integracio": true,
+      "cas_real": true,
+      "fitxers_font": [
+        "drf/docs/api-guide/authentication.md",
+        "drf/docs/topics/ajax-csrf-cors.md",
+        "quasar/docs/src/pages/quasar-cli-vite/fetching-data.md"
+      ],
+      "resposta_referencia": "Backend: enable TokenAuthentication in the authentication classes, add 'rest_framework.authtoken' to INSTALLED_APPS, run migrate and create tokens for the users; clients must send the token in the Authorization header as 'Token <key>', and the API should only be served over HTTPS. Because the SPA is on another origin, CORS must be enabled by adding the CORS response headers in middleware, for example with the django-cors-headers package. Frontend: configure a shared API client once in a Quasar boot file (e.g. ofetch.create or axios.create) with the API base URL and, through options or interceptors, the Authorization header, registering the boot file in quasar.config; components import and reuse this client. Per-user state such as the token in a shared client is not suitable for SSR.",
+      "punts_clau": [
+        "TokenAuthentication + rest_framework.authtoken + migrate + tokens",
+        "header Authorization: Token <key>; HTTPS",
+        "CORS via middleware, e.g. django-cors-headers",
+        "shared API client in a Quasar boot file with baseURL and the Authorization header"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S7",
+      "pregunta": "How can Django and DRF permissions be combined so that only the owner of an object can edit it, while other authenticated users can only read it?",
+      "tipus": "sintesi",
+      "dificultat": "alta",
+      "tecnologies": [
+        "drf",
+        "django"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "drf/docs/api-guide/permissions.md",
+        "drf/docs/api-guide/generic-views.md"
+      ],
+      "resposta_referencia": "Use IsAuthenticated so that only authenticated users get access, combined with a custom object-level permission such as IsOwnerOrReadOnly: a BasePermission subclass whose has_object_permission(request, view, obj) returns True for safe methods (GET, HEAD, OPTIONS, in SAFE_METHODS) and otherwise returns obj.owner == request.user. Permissions can be listed together in permission_classes or composed with & , | and ~. Object-level permissions are run by the generic views when get_object() is called; custom views must call check_object_permissions(request, obj). They are not applied to list views (filter the queryset instead) nor when creating objects, so the owner can be set on creation in perform_create, e.g. serializer.save(user=self.request.user).",
+      "punts_clau": [
+        "IsAuthenticated + custom has_object_permission",
+        "safe methods (SAFE_METHODS) allowed, otherwise obj.owner == request.user",
+        "checked via get_object() / check_object_permissions; not for lists or creation",
+        "set the owner in perform_create with serializer.save(...=request.user)"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "S8",
+      "pregunta": "How can a file selected in a Quasar component be uploaded to a DRF endpoint, and what must the DRF view configure to receive it?",
+      "tipus": "sintesi",
+      "dificultat": "mitjana",
+      "tecnologies": [
+        "quasar",
+        "drf"
+      ],
+      "integracio": true,
+      "cas_real": false,
+      "fitxers_font": [
+        "quasar/docs/src/pages/vue-components/uploader.md",
+        "drf/docs/api-guide/parsers.md"
+      ],
+      "resposta_referencia": "Quasar's QUploader uploads files over HTTP(S) to the endpoint given in its url prop; method, headers (e.g. an Authorization header), form-fields, field-name, with-credentials and send-raw can be configured, also dynamically through the factory function, which can return the upload settings or a Promise. On the DRF side the parser is chosen from the request's Content-Type, and parsers are set globally with DEFAULT_PARSER_CLASSES or per view with parser_classes. For web-based uploads, MultiPartParser should be used: it parses multipart form content and populates request.data and request.FILES. FileUploadParser is for native clients sending the raw file; it puts the file in request.data['file'], needs a filename URL keyword argument or a Content-Disposition header, and should generally be the only parser on the view.",
+      "punts_clau": [
+        "QUploader url prop; headers / field-name / form-fields; factory function",
+        "DRF parser chosen by Content-Type; parser_classes on the view",
+        "MultiPartParser for web uploads: request.data and request.FILES",
+        "FileUploadParser for raw uploads: request.data['file'], filename or Content-Disposition"
+      ],
+      "control_sense_resposta": false
+    },
+    {
+      "id": "K1",
+      "pregunta": "How do I configure Celery with Redis in a Django project running with Docker Compose?",
+      "control_sense_resposta": true,
+      "verificacio": "0 fitxers que ho expliquin; només una menció de passada a docker/content/manuals/build/building/best-practices.md"
+    },
+    {
+      "id": "K2",
+      "pregunta": "How do I run QGIS Server in a Docker Compose stack to serve WMS layers to a Django application?",
+      "control_sense_resposta": true,
+      "cas_real": true,
+      "verificacio": "0 fitxers amb 'qgis'; substitueix l'antiga K2 (guardes de navegació), que sí que és al corpus"
+    },
+    {
+      "id": "K3",
+      "pregunta": "How do I display a Leaflet map inside a Quasar page?",
+      "control_sense_resposta": true,
+      "verificacio": "0 fitxers amb 'leaflet'"
+    },
+    {
+      "id": "K4",
+      "pregunta": "How do I upload a Quasar build's source maps to Sentry?",
+      "control_sense_resposta": true,
+      "verificacio": "Sentry només es menciona (Vue production-deployment, Django checklist); Quasar documenta l'opció sourcemap però no la pujada"
+    }
+  ]
+}
