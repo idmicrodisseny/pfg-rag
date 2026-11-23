@@ -1,0 +1,153 @@
+---
+config:
+  layout: elk
+---
+classDiagram
+    direction LR
+
+    class Projecte {
+        +int id
+        +str nom
+        +str descripcio
+        +datetime data_creacio
+    }
+
+    class Corpus {
+        +int id
+        +str nom
+        +str ruta
+        +str colleccio_chroma
+        +str model_embeddings
+        +int mida_fragment
+        +int solapament
+        +int num_fragments
+        +datetime data_indexacio
+        +str dispositiu
+        +float temps_indexacio_s
+    }
+
+    class Document {
+        +int id
+        +str ruta_relativa
+        +str font
+        +str hash
+        +int num_fragments
+    }
+
+    class ModelLLM {
+        +int id
+        +str nom
+        +str proveidor
+        +str identificador
+        +str tipus
+        +bool local
+        +str versio
+        +decimal preu_entrada_1M
+        +decimal preu_sortida_1M
+    }
+
+    class Bateria {
+        +int id
+        +str nom
+        +str versio
+        +str estat
+        +date data
+    }
+
+    class Pregunta {
+        +int id
+        +str codi
+        +str text
+        +str tipus
+        +str dificultat
+        +list tecnologies
+        +bool integracio
+        +bool cas_real
+        +bool control_sense_resposta
+        +str resposta_referencia
+        +list punts_clau
+        +list fitxers_font
+        +str idioma
+        +str nota
+    }
+
+    class Experiment {
+        +int id
+        +str nom
+        +str mode
+        +int k
+        +int repeticions
+        +float temperatura
+        +int max_tokens
+        +int num_ctx
+        +str versio_prompt
+        +str text_prompt
+        +str estat
+        +datetime data_inici
+        +datetime data_fi
+    }
+
+    class Recuperacio {
+        +int id
+        +float temps_recuperacio_s
+        +bool encert_top5
+        +int rang_primer_encert
+    }
+
+    class FragmentRecuperat {
+        +int id
+        +int ordre
+        +str text
+        +float puntuacio
+    }
+
+    class Execucio {
+        +int id
+        +int repeticio
+        +str resposta
+        +float temps_generacio_s
+        +float temps_total_s
+        +int tokens_entrada
+        +int tokens_sortida
+        +decimal cost_estimat_eur
+        +float memoria_pic_mb
+        +str dispositiu
+        +bool abstencio
+        +str error
+        +datetime data
+    }
+
+    class Avaluacio {
+        +int id
+        +float faithfulness
+        +float answer_relevancy
+        +str model_jutge
+        +str versio_jutge
+        +str resposta_bruta_jutge
+        +decimal cost_jutge
+        +datetime data
+    }
+
+    class RevisioManual {
+        +int id
+        +float puntuacio_manual
+        +bool coincideix_amb_jutge
+        +str comentari
+        +datetime data
+    }
+
+    Projecte "1" --> "*" Corpus : conté
+    Projecte "1" --> "*" Experiment : agrupa
+    Corpus "1" *-- "*" Document : està format per
+    Corpus "1" --> "*" Experiment : s'utilitza a
+    Bateria "1" *-- "*" Pregunta : conté
+    Bateria "0..1" --> "*" Experiment : s'executa a
+    Experiment "*" --> "*" ModelLLM : compara
+    Experiment "1" *-- "*" Recuperacio : genera
+    Pregunta "1" --> "*" Recuperacio : es recupera a
+    Recuperacio "1" *-- "k" FragmentRecuperat : retorna
+    Document "1" --> "*" FragmentRecuperat : origen
+    Recuperacio "1" --> "*" Execucio : context compartit
+    ModelLLM "1" --> "*" Execucio : genera
+    Execucio "1" *-- "0..1" Avaluacio : s'avalua amb
+    Avaluacio "1" *-- "0..1" RevisioManual : es valida amb

@@ -20,3 +20,6 @@ requirements.txt
 requirements.txt
 *.bin
 /index
+
+# Registre d experiments (es comparteixen les exportacions, no la base de dades)
+data/registre.sqlite3
