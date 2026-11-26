@@ -206,6 +206,8 @@ class Experiment(models.Model):
     versio_prompt = models.CharField(max_length=20, default="v1")
     text_prompt = models.TextField()
     estat = models.CharField(max_length=20, choices=Estat.choices, default=Estat.PENDENT)
+    # Commit del codi i de la bateria amb què s'ha executat ("+canvis" si hi havia canvis sense desar)
+    commit_codi = models.CharField(max_length=60, blank=True)
     data_creacio = models.DateTimeField(auto_now_add=True)
     data_inici = models.DateTimeField(null=True, blank=True)
     data_fi = models.DateTimeField(null=True, blank=True)
@@ -270,6 +272,8 @@ class Execucio(models.Model):
     temps_total_s = models.FloatField(null=True, blank=True)
     tokens_entrada = models.PositiveIntegerField(null=True, blank=True)
     tokens_sortida = models.PositiveIntegerField(null=True, blank=True)
+    # Raonament intern que alguns models externs fan i facturen com a sortida
+    tokens_pensament = models.PositiveIntegerField(null=True, blank=True)
     # Cost (D9)
     cost_estimat_eur = models.DecimalField(max_digits=14, decimal_places=8, null=True, blank=True)
     memoria_pic_mb = models.FloatField(null=True, blank=True)
