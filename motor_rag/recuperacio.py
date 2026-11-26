@@ -6,13 +6,13 @@ from llama_index.vector_stores.chroma import ChromaVectorStore
 from . import config
 
 
-def model_embeddings():
+def model_embeddings(dispositiu=config.DISPOSITIU):
     """Model e5 amb els prefixos que requereix (D5)."""
     return HuggingFaceEmbedding(
         model_name=config.MODEL_EMBEDDINGS,
         text_instruction=config.PREFIX_PASSATGE,
         query_instruction=config.PREFIX_CONSULTA,
-        device=config.DISPOSITIU,
+        device=dispositiu,
         embed_batch_size=32,
     )
 
@@ -39,7 +39,8 @@ def carregar_index():
     """Obre l'índex ja construït sense recalcular res."""
     colleccio = _client().get_collection(config.COLLECCIO)
     store = ChromaVectorStore(chroma_collection=colleccio)
-    return VectorStoreIndex.from_vector_store(store, embed_model=model_embeddings())
+    return VectorStoreIndex.from_vector_store(
+        store, embed_model=model_embeddings(config.DISPOSITIU_CONSULTA))
 
 def recuperar(index, pregunta, k=config.K):
     """Retorna els k fragments més semblants a la pregunta, amb la seva puntuació."""

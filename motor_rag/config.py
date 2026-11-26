@@ -1,4 +1,7 @@
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Rutes del projecte
 ARREL = Path(__file__).resolve().parent.parent
@@ -10,7 +13,10 @@ COLLECCIO = "corpus_v1"
 MODEL_EMBEDDINGS = "intfloat/multilingual-e5-base"
 PREFIX_PASSATGE = "passage: "
 PREFIX_CONSULTA = "query: "
-DISPOSITIU = "cuda"
+DISPOSITIU = "cuda"            # indexació: tots els fragments, amb la GPU
+# Consultes: una pregunta cada vegada, a la CPU, perquè el model d'embeddings
+# no ocupi la memòria de la GPU que necessiten els models d'Ollama
+DISPOSITIU_CONSULTA = "cpu"
 
 # Fragmentació i recuperació (D5)
 MIDA_FRAGMENT = 400
@@ -36,3 +42,23 @@ EXCLUSIONS = (
     "quasar/docs/README.md",
     "quasar/docs/AGENTS.md",
 )
+
+# Variables d'entorn (claus d'API i paràmetres de reproductibilitat), llegides de .env
+load_dotenv(ARREL / ".env")
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+SEED = int(os.getenv("SEED", "42"))
+
+# Generació (D7, D8 i prompt v1)
+TEMPERATURA = 0.0
+MAX_TOKENS = 512
+NUM_CTX = 4096
+VERSIO_PROMPT = "v1"
+
+# Hipòtesis per estimar el cost (D9). Mentre valguin None, el cost no es calcula
+# i es pot recalcular més endavant a partir dels temps i dels tokens desats.
+POTENCIA_GPU_W = None        # potència màxima de la GPU (nvidia-smi -q -d POWER)
+PREU_KWH_EUR = None          # preu de l'electricitat, en euros per kWh
+TIPUS_CANVI_USD_EUR = None   # euros per dòlar, per a les tarifes publicades en dòlars
