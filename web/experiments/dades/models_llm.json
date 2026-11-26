@@ -1,0 +1,11 @@
+{
+  "nota": "Catàleg de models de la comparació (D1). Els identificadors dels models externs, les versions i les tarifes públiques per milió de tokens es completen i es fixen en integrar els models (paquet 4.2), indicant la data de consulta de les tarifes.",
+  "models": [
+    {"nom": "Llama 3.2 3B", "proveidor": "ollama", "identificador": "llama3.2:3b", "tipus": "petit", "local": true},
+    {"nom": "Phi-4 mini", "proveidor": "ollama", "identificador": "phi4-mini", "tipus": "petit", "local": true},
+    {"nom": "Qwen3 8B", "proveidor": "ollama", "identificador": "qwen3:8b", "tipus": "petit", "local": true},
+    {"nom": "Mistral 7B Instruct", "proveidor": "ollama", "identificador": "mistral:7b-instruct", "tipus": "petit", "local": true},
+    {"nom": "Gemini Flash", "proveidor": "google", "identificador": "gemini-3.8-flash", "tipus": "gran", "local": false},
+    {"nom": "Llama 3.3 70B", "proveidor": "groq", "identificador": "llama-3.3-70b-versatile", "tipus": "gran", "local": false}
+  ]
+}
