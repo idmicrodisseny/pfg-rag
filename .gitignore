@@ -10,16 +10,14 @@ data/index/
 
 results/*.json
 results/*.csv
+results/*.txt
 
 .vscode/
 .idea/
 /venv
 /venv312
-requirements.in
-requirements.txt
-requirements.txt
 *.bin
 /index
 
-# Registre d experiments (es comparteixen les exportacions, no la base de dades)
-data/registre.sqlite3
+# Còpia dels repositoris originals del corpus (sparse-checkout); el corpus es versiona com a fitxers
+corpus/_git_fonts/

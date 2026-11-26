@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 
 # Rutes del projecte
 ARREL = Path(__file__).resolve().parent.parent
+# Variables d'entorn del fitxer .env (claus d'API i ajustos de l'equip)
+load_dotenv(ARREL / ".env")
 DIR_CORPUS = ARREL / "corpus" / "raw"
 DIR_INDEX = ARREL / "index" / "chroma"
 COLLECCIO = "corpus_v1"
@@ -13,7 +15,9 @@ COLLECCIO = "corpus_v1"
 MODEL_EMBEDDINGS = "intfloat/multilingual-e5-base"
 PREFIX_PASSATGE = "passage: "
 PREFIX_CONSULTA = "query: "
-DISPOSITIU = "cuda"            # indexació: tots els fragments, amb la GPU
+# Indexació: tots els fragments, amb la GPU. "cuda" al portàtil del TFG (NVIDIA);
+# en un Mac amb Apple Silicon es pot posar DISPOSITIU_INDEXACIO=mps al .env
+DISPOSITIU = os.getenv("DISPOSITIU_INDEXACIO", "cuda")
 # Consultes: una pregunta cada vegada, a la CPU, perquè el model d'embeddings
 # no ocupi la memòria de la GPU que necessiten els models d'Ollama
 DISPOSITIU_CONSULTA = "cpu"
@@ -44,7 +48,6 @@ EXCLUSIONS = (
 )
 
 # Variables d'entorn (claus d'API i paràmetres de reproductibilitat), llegides de .env
-load_dotenv(ARREL / ".env")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
