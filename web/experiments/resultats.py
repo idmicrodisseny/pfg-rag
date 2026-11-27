@@ -154,3 +154,136 @@ def comparativa(experiment):
         "referencia": ref,
         "relacions": relacions,
     }
+
+
+# ---------------------------------------------------------------------------
+# Comparativa de qualitat: model petit respecte de la referència dels grans
+# ---------------------------------------------------------------------------
+
+MARGE_EQUIVALENCIA = 0.1   # decisió de criteri de comparabilitat (escala 0-1)
+METRIQUES_QUALITAT = {"faithfulness": "Fidelitat", "answer_relevancy": "Rellevància"}
+PREGUNTES_SENSE_RECUPERACIO = ("F6", "F7", "S1")   # el fitxer font no es recupera (diagnòstic)
+
+ETIQUETES_TIPUS = {"factual": "Factual", "comparativa": "Comparativa",
+                   "explicativa": "Explicativa", "sintesi": "Síntesi"}
+ETIQUETES_DIFICULTAT = {"baixa": "Dificultat baixa", "mitjana": "Dificultat mitjana", "alta": "Dificultat alta"}
+
+
+def _interval_bootstrap(diferencies, repeticions=2000, llavor=42):
+    """Interval de confiança del 95 % de la mitjana, per remostreig (bootstrap).
+
+    Es remostregen les preguntes, que són la unitat d'anàlisi. La llavor fixa fa
+    que l'interval sigui sempre el mateix per a les mateixes dades.
+    """
+    import random
+    rng = random.Random(llavor)
+    n = len(diferencies)
+    mitjanes = sorted(sum(rng.choice(diferencies) for _ in range(n)) / n for _ in range(repeticions))
+    return mitjanes[int(0.025 * repeticions)], mitjanes[int(0.975 * repeticions) - 1]
+
+
+MINIM_PREGUNTES = 5   # per sota, un grup no té prou preguntes per donar un veredicte
+
+
+def _veredicte(mitjana, baix, alt, n, marge=MARGE_EQUIVALENCIA):
+    if n < MINIM_PREGUNTES:
+        return "insuficient"
+    if mitjana < -marge:
+        return "gran"          # el model gran és clarament millor
+    if mitjana > marge:
+        return "petit"         # el model petit és clarament millor
+    if -marge <= baix and alt <= marge:
+        return "comparable"    # la diferència és dins del marge, amb confiança
+    return "no_concloent"      # la mitjana és dins del marge, però l'interval en surt
+
+
+ETIQUETES_VEREDICTE = {"gran": "Millor el model gran", "petit": "Millor el model petit",
+                       "comparable": "Comparable", "no_concloent": "No concloent",
+                       "insuficient": "Poques preguntes"}
+
+
+def _conclusio(files):
+    """Resum en una frase dels grups on el model petit és comparable i on no."""
+    def llista(veredicte):
+        noms = [f["grup"].lower() if f["grup"] != "Total" else "el total de la bateria"
+                for f in files if f["veredicte"] == veredicte]
+        return ", ".join(noms[:-1]) + " i " + noms[-1] if len(noms) > 1 else (noms[0] if noms else "")
+    veredictes = {f["veredicte"] for f in files}
+    if len(veredictes) == 1 and veredictes <= {"gran", "petit", "comparable"}:
+        return {"gran": "Millor el model gran en tots els grups de preguntes.",
+                "petit": "Millor el model petit en tots els grups de preguntes.",
+                "comparable": "Comparable en tots els grups de preguntes."}[veredictes.pop()]
+    parts = []
+    if llista("comparable"):
+        parts.append(f"comparable en {llista('comparable')}")
+    if llista("gran"):
+        parts.append(f"millor el model gran en {llista('gran')}")
+    if llista("petit"):
+        parts.append(f"millor el model petit en {llista('petit')}")
+    if not parts:
+        return "Encara no hi ha cap grup amb un veredicte clar."
+    text = "; ".join(parts)
+    return text[0].upper() + text[1:] + "."
+
+
+def comparativa_qualitat(experiment, metrica="faithfulness", sense_fallades=False):
+    """Diferència de qualitat (model petit − referència gran) per pregunta i per grup.
+
+    Per a cada pregunta principal es calcula la puntuació mitjana de les repeticions
+    de cada model; la referència és la mitjana dels models grans en aquella mateixa
+    pregunta. Com que tots els models reben el mateix context, la comparació és
+    aparellada pregunta a pregunta. Retorna None si encara no hi ha avaluacions.
+    """
+    from collections import defaultdict
+    from .models import Avaluacio
+
+    avaluacions = (Avaluacio.objects
+                   .filter(execucio__recuperacio__experiment=experiment,
+                           execucio__recuperacio__pregunta__control_sense_resposta=False)
+                   .exclude(**{f"{metrica}__isnull": True})
+                   .select_related("execucio__model_llm", "execucio__recuperacio__pregunta"))
+    if sense_fallades:
+        avaluacions = avaluacions.exclude(execucio__recuperacio__pregunta__codi__in=PREGUNTES_SENSE_RECUPERACIO)
+
+    puntuacions = defaultdict(list)    # (model_id, pregunta_id) -> llista de puntuacions
+    preguntes, models_llm = {}, {}
+    for a in avaluacions:
+        e = a.execucio
+        puntuacions[(e.model_llm_id, e.recuperacio.pregunta_id)].append(getattr(a, metrica))
+        preguntes[e.recuperacio.pregunta_id] = e.recuperacio.pregunta
+        models_llm[e.model_llm_id] = e.model_llm
+    grans = [m for m in models_llm.values() if m.tipus == "gran"]
+    petits = sorted((m for m in models_llm.values() if m.tipus == "petit"), key=lambda m: m.nom)
+    if not grans or not petits:
+        return None
+
+    mitjana = lambda v: sum(v) / len(v)
+    referencia = {}
+    for pid in preguntes:
+        valors = [mitjana(puntuacions[(g.pk, pid)]) for g in grans if puntuacions.get((g.pk, pid))]
+        if valors:
+            referencia[pid] = mitjana(valors)
+
+    grups = [("Total", lambda p: True)]
+    grups += [(etiqueta, lambda p, t=t: p.tipus == t) for t, etiqueta in ETIQUETES_TIPUS.items()]
+    grups += [(etiqueta, lambda p, d=d: p.dificultat == d) for d, etiqueta in ETIQUETES_DIFICULTAT.items()]
+    grups += [("Integració de tecnologies", lambda p: p.integracio),
+              ("Una sola tecnologia", lambda p: not p.integracio)]
+
+    resultat = []
+    for model_llm in petits:
+        files = []
+        for etiqueta, condicio in grups:
+            diferencies = [mitjana(puntuacions[(model_llm.pk, pid)]) - referencia[pid]
+                           for pid, p in preguntes.items()
+                           if condicio(p) and pid in referencia and puntuacions.get((model_llm.pk, pid))]
+            if not diferencies:
+                continue
+            m = mitjana(diferencies)
+            baix, alt = _interval_bootstrap(diferencies)
+            v = _veredicte(m, baix, alt, len(diferencies))
+            files.append({"grup": etiqueta, "n": len(diferencies), "diferencia": m,
+                          "baix": baix, "alt": alt, "veredicte": v, "etiqueta": ETIQUETES_VEREDICTE[v]})
+        resultat.append({"model": model_llm, "files": files, "conclusio": _conclusio(files)})
+    return {"metrica": metrica, "nom_metrica": METRIQUES_QUALITAT[metrica],
+            "grans": grans, "marge": MARGE_EQUIVALENCIA, "models": resultat}

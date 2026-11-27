@@ -11,7 +11,7 @@ import json
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 
-from . import resultats
+from . import grafics, resultats
 from .models import Execucio, Experiment, Pregunta
 
 
@@ -27,11 +27,24 @@ def detall_experiment(request, pk):
     preguntes = [(p, recuperacions.get(p.pk)) for p in experiment.bateria.preguntes.order_by("id")]
     fetes, previstes = resultats.progres(experiment)
 
+    # Comparativa de qualitat: mètrica i opció d'excloure les preguntes sense recuperació
+    metrica = request.GET.get("metrica", "faithfulness")
+    if metrica not in resultats.METRIQUES_QUALITAT:
+        metrica = "faithfulness"
+    sense_fallades = request.GET.get("sense_fallades") == "1"
+    qualitat = resultats.comparativa_qualitat(experiment, metrica, sense_fallades)
+    grafics_qualitat = []
+    if qualitat:
+        domini = grafics.domini_comu(qualitat["models"], qualitat["marge"])
+        grafics_qualitat = [(m, grafics.grafic_divergent(m, qualitat["marge"], domini)) for m in qualitat["models"]]
 
     return render(request, "experiments/experiment.html", {
         "experiment": experiment,
         "fetes": fetes, "previstes": previstes,
         "comparativa": resultats.comparativa(experiment),
+        "qualitat": qualitat, "grafics": grafics_qualitat,
+        "metrica": metrica, "metriques": resultats.METRIQUES_QUALITAT,
+        "sense_fallades": sense_fallades, "fallades": resultats.PREGUNTES_SENSE_RECUPERACIO,
         "recuperacio": resultats.resum_recuperacio(experiment),
         "preguntes": preguntes,
     })

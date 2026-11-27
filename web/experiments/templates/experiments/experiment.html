@@ -1,5 +1,5 @@
 {% extends "experiments/base.html" %}
-{% load format %}
+{% load format l10n %}
 {% block titol %}{{ experiment.nom }}{% endblock %}
 {% block contingut %}
 <h1>{{ experiment.nom }}
@@ -16,6 +16,82 @@
   <a class="boto" href="{% url 'experiments:exportar' experiment.pk 'csv' %}">Exportar CSV</a>
   <a class="boto" href="{% url 'experiments:exportar' experiment.pk 'json' %}">Exportar JSON</a>
 </p>
+
+<h2>Qui respon millor? Models petits amb RAG respecte dels grans</h2>
+<form method="get" class="meta" style="margin-bottom:.6rem">
+  Mètrica:
+  {% for clau, nom in metriques.items %}
+  <label><input type="radio" name="metrica" value="{{ clau }}" {% if clau == metrica %}checked{% endif %} onchange="this.form.submit()"> {{ nom }}</label>
+  {% endfor %}
+  &nbsp;·&nbsp;
+  <label><input type="checkbox" name="sense_fallades" value="1" {% if sense_fallades %}checked{% endif %} onchange="this.form.submit()">
+    Excloure les preguntes on la recuperació no troba el fitxer font ({{ fallades|join:", " }})</label>
+</form>
+{% if qualitat %}
+<p class="meta">
+  Cada barra és la diferència mitjana de {{ qualitat.nom_metrica|lower }} entre el model petit i la referència dels models grans
+  ({% for g in qualitat.grans %}{{ g.nom }}{% if not forloop.last %} i {% endif %}{% endfor %}), calculada pregunta a pregunta.
+  <span style="color:#1b64be">A la dreta</span>, el model petit respon millor; <span style="color:#c42d2e">a l'esquerra</span>, el gran.
+  La franja grisa és el marge d'equivalència (±{{ qualitat.marge|num:1 }}): si la barra i el seu interval de confiança (línia) hi queden dins, el model petit és comparable.
+</p>
+<div class="meta" style="display:flex;flex-wrap:wrap;gap:1.2rem;margin:.4rem 0 .8rem">
+  <span><svg width="22" height="12"><rect width="22" height="12" rx="2" fill="#ec4647"/></svg> <strong style="color:#c42d2e">Millor el model gran</strong>: el gran treu clarament més nota (més de {{ qualitat.marge|num:1 }} punts)</span>
+  <span><svg width="22" height="12"><rect width="22" height="12" rx="2" fill="#8a9099"/></svg> <strong style="color:#191919">Comparable</strong>: la diferència i el seu interval queden dins de la franja grisa</span>
+  <span><svg width="22" height="12"><rect width="22" height="12" rx="2" fill="#257de0"/></svg> <strong style="color:#1b64be">Millor el model petit</strong></span>
+  <span><svg width="22" height="12"><rect width="22" height="12" rx="2" fill="#bfc5cc"/></svg> <strong>No concloent</strong>: la diferència és petita, però amb aquestes preguntes no es pot assegurar · <strong>Poques preguntes</strong>: menys de 5</span>
+</div>
+<div class="graella" style="grid-template-columns: repeat(auto-fit, minmax(560px, 1fr))">
+{% for m, g in grafics %}
+  <div class="targeta">
+    <h3>{{ m.model.nom }} <span class="meta">respecte dels models grans</span></h3>
+    <p style="margin:.2rem 0 .3rem;font-size:.9rem"><strong>Conclusió:</strong> {{ m.conclusio }}</p>
+    {% localize off %}<svg viewBox="0 0 {{ g.ample }} {{ g.alt }}" width="100%" role="img"
+         aria-label="Diferència de {{ qualitat.nom_metrica|lower }} de {{ m.model.nom }} respecte dels models grans, per grups de preguntes">
+      <rect x="{{ g.banda_x }}" y="40" width="{{ g.banda_w }}" height="{{ g.eix_y|add:'-40' }}" fill="#efefef"/>
+      <line x1="{{ g.zero }}" x2="{{ g.zero }}" y1="40" y2="{{ g.eix_y }}" stroke="#9c9c9c" stroke-width="1"/>
+      <text x="{{ g.area_esq }}" y="14" font-size="11" fill="#c42d2e">◀ millor el gran</text>
+      <text x="{{ g.area_dret }}" y="14" font-size="11" fill="#1b64be" text-anchor="end">millor el petit ▶</text>
+      <text x="{{ g.zero }}" y="34" font-size="10" fill="#666666" text-anchor="middle">zona comparable</text>
+      <text x="{{ g.area_esq|add:'-10' }}" y="34" font-size="10" fill="#666666" text-anchor="end">Grup de preguntes (nombre)</text>
+      <text x="{{ g.x_veredicte }}" y="34" font-size="10" fill="#666666">Veredicte</text>
+      {% for f in g.files %}
+        {% if f.separador %}<line x1="8" x2="{{ g.ample|add:'-8' }}" y1="{{ f.y }}" y2="{{ f.y }}" stroke="#e1e4e8"/>{% endif %}
+        <g>
+          <title>{{ f.grup }} ({{ f.n }} preguntes): diferència {{ f.diferencia|num:2 }}, interval del 95 % [{{ f.baix|num:2 }}, {{ f.alt|num:2 }}]. {{ f.etiqueta }}.</title>
+          <rect x="0" y="{{ f.y }}" width="{{ g.ample }}" height="28" fill="transparent"/>
+          <text x="{{ g.area_esq|add:'-10' }}" y="{{ f.cy|add:'4' }}" font-size="12" text-anchor="end" fill="#191919"
+                {% if f.grup == 'Total' %}font-weight="600"{% endif %}>{{ f.grup }} <tspan fill="#666666">({{ f.n }})</tspan></text>
+          <rect x="{{ f.bar_x }}" y="{{ f.bar_y }}" width="{{ f.bar_w }}" height="12" rx="2"
+                fill="{% if f.veredicte == 'gran' %}#ec4647{% elif f.veredicte == 'petit' %}#257de0{% elif f.veredicte == 'comparable' %}#8a9099{% else %}#bfc5cc{% endif %}"/>
+          <line x1="{{ f.ci_x1 }}" x2="{{ f.ci_x2 }}" y1="{{ f.cy }}" y2="{{ f.cy }}" stroke="#191919" stroke-width="2"/>
+          <line x1="{{ f.ci_x1 }}" x2="{{ f.ci_x1 }}" y1="{{ f.cy|add:'-4' }}" y2="{{ f.cy|add:'4' }}" stroke="#191919" stroke-width="2"/>
+          <line x1="{{ f.ci_x2 }}" x2="{{ f.ci_x2 }}" y1="{{ f.cy|add:'-4' }}" y2="{{ f.cy|add:'4' }}" stroke="#191919" stroke-width="2"/>
+          <text x="{{ g.x_veredicte }}" y="{{ f.cy|add:'4' }}" font-size="12"
+                fill="{% if f.veredicte == 'gran' %}#c42d2e{% elif f.veredicte == 'petit' %}#1b64be{% elif f.veredicte == 'comparable' %}#191919{% else %}#666666{% endif %}"
+                {% if f.veredicte == 'comparable' %}font-weight="600"{% endif %}>{{ f.etiqueta }}</text>
+        </g>
+      {% endfor %}
+      <line x1="{{ g.area_esq }}" x2="{{ g.area_dret }}" y1="{{ g.eix_y }}" y2="{{ g.eix_y }}" stroke="#c8ccd1"/>
+      {% for t in g.marques %}
+        <text x="{{ t.x }}" y="{{ g.eix_y|add:'15' }}" font-size="10" fill="#666666" text-anchor="middle">{{ t.valor }}</text>
+      {% endfor %}
+      <text x="{{ g.area_centre }}" y="{{ g.eix_y|add:'32' }}" font-size="11" fill="#666666" text-anchor="middle">Diferència de {{ qualitat.nom_metrica|lower }} (model petit − mitjana dels grans), escala de 0 a 1</text>
+    </svg>{% endlocalize %}
+    <details><summary class="meta">Veure com a taula</summary>
+      <table>
+        <tr><th>Grup</th><th class="n">Preguntes</th><th class="n">Diferència</th><th class="n">Interval del 95 %</th><th>Veredicte</th></tr>
+        {% for f in m.files %}
+        <tr><td>{{ f.grup }}</td><td class="n">{{ f.n }}</td><td class="n">{{ f.diferencia|num:2 }}</td>
+            <td class="n">[{{ f.baix|num:2 }}, {{ f.alt|num:2 }}]</td><td>{{ f.etiqueta }}</td></tr>
+        {% endfor %}
+      </table>
+    </details>
+  </div>
+{% endfor %}
+</div>
+{% else %}
+<p class="meta">El gràfic apareixerà quan l'experiment tingui models grans i petits i les respostes s'hagin avaluat amb el model jutge (fidelitat i rellevància). Ara mateix falten {% if not comparativa.referencia %}els models grans i {% endif %}les avaluacions.</p>
+{% endif %}
 
 <h2>Resultats per model</h2>
 <table>
