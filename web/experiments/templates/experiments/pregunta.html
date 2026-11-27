@@ -1,0 +1,63 @@
+{% extends "experiments/base.html" %}
+{% load format %}
+{% block titol %}{{ pregunta.codi }} · {{ experiment.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:experiment' experiment.pk %}">← {{ experiment.nom }}</a></p>
+<nav class="preguntes meta">
+  {% if anterior %}<a href="{% url 'experiments:pregunta' experiment.pk anterior %}?rep={{ repeticio }}">← {{ anterior }}</a>{% endif %}
+  {% if seguent %}<a href="{% url 'experiments:pregunta' experiment.pk seguent %}?rep={{ repeticio }}">{{ seguent }} →</a>{% endif %}
+</nav>
+<h1>{{ pregunta.codi }}. {{ pregunta.text }}</h1>
+<p class="meta">
+  {% if pregunta.control_sense_resposta %}<span class="etiqueta avis">pregunta de control: la resposta no és al corpus</span>{% else %}
+  {{ pregunta.get_tipus_display }} · dificultat {{ pregunta.get_dificultat_display|lower }}{% if pregunta.integracio %} · integració{% endif %}
+  · {{ pregunta.tecnologies|join:", " }}{% endif %}
+</p>
+
+{% if pregunta.resposta_referencia %}
+<details>
+  <summary><strong>Resposta de referència</strong></summary>
+  <p>{{ pregunta.resposta_referencia }}</p>
+  {% if pregunta.fitxers_font %}<p class="meta">Fitxers font: {{ pregunta.fitxers_font|join:", " }}</p>{% endif %}
+</details>
+{% endif %}
+
+<h2>Context recuperat
+  {% if recuperacio %}<span class="meta">({{ recuperacio.temps_recuperacio_s|num:3 }} s{% if recuperacio.rang_primer_encert %} · fitxer font en posició {{ recuperacio.rang_primer_encert }}{% elif recuperacio.encert_top5 is not None %} · fitxer font no recuperat{% endif %})</span>{% endif %}
+</h2>
+{% for f in fragments %}
+<details>
+  <summary>[{{ f.ordre }}] {{ f.document.ruta_relativa }} <span class="meta">· similitud {{ f.puntuacio|num:3 }}</span>
+    {% if f.document.ruta_relativa in pregunta.fitxers_font %}<span class="etiqueta ok">fitxer font</span>{% endif %}</summary>
+  <pre>{{ f.text }}</pre>
+</details>
+{% empty %}
+<p class="meta">Encara no s'ha fet la recuperació d'aquesta pregunta.</p>
+{% endfor %}
+
+<h2>Respostes dels models
+  <span class="meta">· repetició
+  {% for r in repeticions %}{% if r == repeticio %}<strong>{{ r }}</strong>{% else %}<a href="?rep={{ r }}">{{ r }}</a>{% endif %} {% endfor %}</span>
+</h2>
+{% for titol, respostes in grups %}
+<h3 style="margin:1rem 0 .4rem">{{ titol }}</h3>
+<div class="graella">
+  {% for model_llm, e in respostes %}
+  <div class="targeta">
+    <h3>{{ model_llm.nom }} <span class="meta">{{ model_llm.identificador }}</span></h3>
+    {% if not e %}
+      <p class="meta">Pendent d'executar.</p>
+    {% elif e.error %}
+      <span class="etiqueta err">error</span><p class="resposta">{{ e.error }}</p>
+    {% else %}
+      <p class="meta">
+        {{ e.temps_generacio_s|num }} s · {{ e.tokens_entrada }} → {{ e.tokens_sortida }} tokens{% if e.tokens_pensament %} (+{{ e.tokens_pensament }} de raonament){% endif %}
+        {% if e.abstencio %} · <span class="etiqueta {% if pregunta.control_sense_resposta %}ok{% else %}avis{% endif %}">abstenció</span>{% endif %}
+      </p>
+      <div class="resposta">{{ e.resposta }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

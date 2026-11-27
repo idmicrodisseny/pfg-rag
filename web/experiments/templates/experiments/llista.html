@@ -1,0 +1,20 @@
+{% extends "experiments/base.html" %}
+{% block contingut %}
+<h1>Experiments</h1>
+<table>
+  <tr><th>#</th><th>Nom</th><th>Bateria</th><th>Models</th><th class="n">Execucions</th><th>Estat</th><th>Inici</th></tr>
+  {% for e, fetes, previstes in files %}
+  <tr>
+    <td>{{ e.pk }}</td>
+    <td><a href="{% url 'experiments:experiment' e.pk %}">{{ e.nom }}</a></td>
+    <td>{{ e.bateria }}</td>
+    <td>{% for m in e.models_llm.all %}{{ m.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td class="n">{{ fetes }} / {{ previstes }}</td>
+    <td><span class="etiqueta {% if e.estat == 'acabat' %}ok{% elif e.estat == 'error' %}err{% else %}avis{% endif %}">{{ e.get_estat_display }}</span></td>
+    <td>{{ e.data_inici|date:"d/m/Y H:i"|default:"–" }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7">Encara no hi ha cap experiment.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "experiments/base.html" %}
+{% load format %}
+{% block titol %}{{ experiment.nom }}{% endblock %}
+{% block contingut %}
+<h1>{{ experiment.nom }}
+  <span class="etiqueta {% if experiment.estat == 'acabat' %}ok{% elif experiment.estat == 'error' %}err{% else %}avis{% endif %}">{{ experiment.get_estat_display }}</span>
+</h1>
+<p class="meta">
+  {{ experiment.bateria }} · k = {{ experiment.k }} · {{ experiment.repeticions }} repeticions ·
+  temperatura {{ experiment.temperatura }} · màx. {{ experiment.max_tokens }} tokens · finestra {{ experiment.num_ctx }} ·
+  prompt {{ experiment.versio_prompt }} · commit {{ experiment.commit_codi|default:"–" }}<br>
+  {{ fetes }} de {{ previstes }} execucions fetes ·
+  inici {{ experiment.data_inici|date:"d/m/Y H:i"|default:"–" }} · final {{ experiment.data_fi|date:"d/m/Y H:i"|default:"–" }}
+</p>
+<p>
+  <a class="boto" href="{% url 'experiments:exportar' experiment.pk 'csv' %}">Exportar CSV</a>
+  <a class="boto" href="{% url 'experiments:exportar' experiment.pk 'json' %}">Exportar JSON</a>
+</p>
+
+<h2>Resultats per model</h2>
+<table>
+  <tr>
+    <th>Model</th><th>Execució</th><th class="n">Execucions</th><th class="n">Errors</th>
+    <th class="n">Temps de generació (s)</th><th class="n">Temps total (s)</th><th class="n">Tokens de sortida</th>
+    <th class="n">Abstencions a les preguntes de control</th><th class="n">Abstencions a les preguntes principals</th>
+    <th class="n">Cost mitjà (€)</th>
+  </tr>
+  {% for g in comparativa.grups %}
+  <tr><th colspan="10" style="background:#e8eef5">{{ g.titol }}</th></tr>
+  {% for f in g.files %}
+  <tr>
+    <td>{{ f.model.nom }}<br><span class="meta">{{ f.model.identificador }}</span></td>
+    <td>{{ f.dispositiu|default:"–" }}</td>
+    <td class="n">{{ f.execucions }}</td>
+    <td class="n">{{ f.errors }}</td>
+    <td class="n">{{ f.temps|num }} ± {{ f.temps_sd|num }}</td>
+    <td class="n">{{ f.temps_total|num }} ± {{ f.temps_total_sd|num }}</td>
+    <td class="n">{{ f.tokens_sortida|num:0 }}</td>
+    <td class="n">{{ f.abstencions_control }} / {{ f.n_control }}</td>
+    <td class="n">{{ f.abstencions_principals }} / {{ f.n_principals }}</td>
+    <td class="n">{{ f.cost_mitja|num:6 }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="10" class="meta">Aquest experiment no inclou cap model d'aquest grup.</td></tr>
+  {% endfor %}
+  {% if g.agregat and g.files|length > 1 %}
+  <tr style="font-weight:600">
+    <td>{{ g.agregat.nom }}</td><td></td><td></td><td></td>
+    <td class="n">{{ g.agregat.temps|num }}</td><td class="n">{{ g.agregat.temps_total|num }}</td>
+    <td class="n">{{ g.agregat.tokens_sortida|num:0 }}</td>
+    <td class="n">{{ g.agregat.abstencions_control }} / {{ g.agregat.n_control }}</td>
+    <td class="n">{{ g.agregat.abstencions_principals }} / {{ g.agregat.n_principals }}</td>
+    <td class="n">{{ g.agregat.cost_mitja|num:6 }}</td>
+  </tr>
+  {% endif %}
+  {% endfor %}
+</table>
+<p class="meta">Temps com a mitjana ± desviació estàndard de les execucions sense error. Una abstenció a una pregunta de control és el comportament esperat; a una pregunta principal indica que el model no ha trobat la resposta al context.</p>
+
+<h2>Comparativa: models petits respecte dels grans</h2>
+{% if comparativa.referencia %}
+<table>
+  <tr><th>Model petit</th><th class="n">Temps total respecte dels grans</th><th class="n">Cost respecte dels grans</th>
+      <th class="n">Abstencions a les preguntes de control</th><th class="n">Abstencions a les preguntes principals</th>
+      <th class="n">Fidelitat</th><th class="n">Rellevància</th></tr>
+  <tr class="meta"><td>Referència: models grans</td><td class="n">× 1</td><td class="n">× 1</td>
+      <td class="n">{{ comparativa.referencia.abstencions_control }} / {{ comparativa.referencia.n_control }}</td>
+      <td class="n">{{ comparativa.referencia.abstencions_principals }} / {{ comparativa.referencia.n_principals }}</td>
+      <td class="n">pendent</td><td class="n">pendent</td></tr>
+  {% for r in comparativa.relacions %}
+  <tr>
+    <td>{{ r.model.nom }}</td>
+    <td class="n">{% if r.temps_x %}× {{ r.temps_x|num }}{% else %}–{% endif %}</td>
+    <td class="n">{% if r.cost_x %}× {{ r.cost_x|num:2 }}{% else %}–{% endif %}</td>
+    <td class="n">{{ r.abst_control.0 }} / {{ r.abst_control.1 }}</td>
+    <td class="n">{{ r.abst_principals.0 }} / {{ r.abst_principals.1 }}</td>
+    <td class="n">pendent</td><td class="n">pendent</td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="meta">La referència és la mitjana dels models grans de l'experiment. «× 3,0» vol dir tres vegades més temps (o cost) que la referència. La fidelitat i la rellevància, que són els criteris eliminatoris, s'afegiran quan hi hagi les avaluacions del model jutge.</p>
+{% else %}
+<p class="meta">Aquest experiment no inclou cap model gran, de manera que encara no es pot fer la comparativa. Quan s'hi afegeixin els models externs, aquesta taula mostrarà cada model petit respecte de la referència dels grans.</p>
+{% endif %}
+
+{% if recuperacio %}
+<h2>Recuperació (diagnòstic)</h2>
+<p>
+  Fitxer font entre els {{ experiment.k }} primers fragments a {{ recuperacio.encerts }} de {{ recuperacio.preguntes }} preguntes
+  ({{ recuperacio.hit_rate|pct }}) · MRR {{ recuperacio.mrr|num:2 }} · temps mitjà {{ recuperacio.temps_mitja|num:3 }} s
+</p>
+{% endif %}
+
+<h2>Preguntes</h2>
+<table>
+  <tr><th>Codi</th><th>Pregunta</th><th>Tipus</th><th>Dificultat</th><th class="n">Rang del fitxer font</th></tr>
+  {% for p, r in preguntes %}
+  <tr>
+    <td><a href="{% url 'experiments:pregunta' experiment.pk p.codi %}">{{ p.codi }}</a></td>
+    <td>{{ p.text }}</td>
+    <td>{% if p.control_sense_resposta %}<span class="etiqueta avis">control</span>{% else %}{{ p.get_tipus_display }}{% endif %}{% if p.integracio %} <span class="etiqueta">integració</span>{% endif %}</td>
+    <td>{{ p.get_dificultat_display|default:"–" }}</td>
+    <td class="n">{% if not r %}pendent{% elif r.rang_primer_encert %}{{ r.rang_primer_encert }}{% elif r.encert_top5 is None %}–{% else %}<span class="etiqueta err">no trobat</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
