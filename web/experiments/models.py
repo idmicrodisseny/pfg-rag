@@ -318,9 +318,14 @@ class Avaluacio(models.Model):
 
 
 class RevisioManual(models.Model):
+    """Revisió manual d'una resposta per validar el model jutge (D10).
+
+    Es fa a cegues: qui revisa posa la seva puntuació abans de veure la del jutge.
+    """
     avaluacio = models.OneToOneField(Avaluacio, on_delete=models.CASCADE, related_name="revisio_manual")
-    puntuacio_manual = models.FloatField()
-    coincideix_amb_jutge = models.BooleanField()
+    fidelitat_manual = models.FloatField(help_text="Proporció d'afirmacions sostingudes pel context (0-1)")
+    rellevancia_manual = models.FloatField(help_text="Rellevància normalitzada (0-1) a partir d'una escala d'1 a 5")
+    coincideix_amb_jutge = models.BooleanField(help_text="Les dues mètriques difereixen com a màxim 0,25 de les del jutge")
     comentari = models.TextField(blank=True)
     data = models.DateTimeField(auto_now_add=True)
 

@@ -1,0 +1,35 @@
+{% extends "experiments/base.html" %}
+{% load format %}
+{% block titol %}Revisió manual · {{ experiment.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:experiment' experiment.pk %}">← {{ experiment.nom }}</a></p>
+<h1>Revisió manual del jutge</h1>
+<p class="meta">
+  Mostra fixa de {{ mostra|length }} respostes de la repetició 1, estratificada per model i per tipus de pregunta, amb casos de fidelitat baixa
+  i preguntes de control. La revisió és a cegues: la puntuació del jutge només es mostra després de desar la teva.
+  Es considera que coincidiu si les dues mètriques difereixen com a màxim {{ tolerancia|num:2 }}.
+</p>
+{% if acord %}
+<p><strong>Acord amb el jutge:</strong> {{ acord.coincidencies }} de {{ acord.revisades }} respostes revisades ({{ acord.percentatge|pct }}) ·
+  diferència mitjana en fidelitat {{ acord.dif_fidelitat|num:2 }} · en rellevància {{ acord.dif_rellevancia|num:2 }}</p>
+{% endif %}
+{% if pendent %}<p><a class="boto" href="{% url 'experiments:revisio' experiment.pk pendent.pk %}">Revisar la següent pendent →</a></p>{% endif %}
+<table>
+  <tr><th>#</th><th>Model</th><th>Pregunta</th><th>Tipus</th><th class="n">Jutge (F / R)</th><th class="n">Tu (F / R)</th><th>Coincidència</th></tr>
+  {% for a in mostra %}
+  <tr>
+    <td>{{ forloop.counter }}</td>
+    <td>{{ a.execucio.model_llm.nom }}</td>
+    <td><a href="{% url 'experiments:revisio' experiment.pk a.pk %}">{{ a.execucio.recuperacio.pregunta.codi }}</a></td>
+    <td>{% if a.execucio.recuperacio.pregunta.control_sense_resposta %}control{% else %}{{ a.execucio.recuperacio.pregunta.get_tipus_display }}{% endif %}</td>
+    {% if a.revisio_manual %}
+      <td class="n">{{ a.faithfulness|num:2 }} / {{ a.answer_relevancy|num:2 }}</td>
+      <td class="n">{{ a.revisio_manual.fidelitat_manual|num:2 }} / {{ a.revisio_manual.rellevancia_manual|num:2 }}</td>
+      <td>{% if a.revisio_manual.coincideix_amb_jutge %}<span class="etiqueta ok">sí</span>{% else %}<span class="etiqueta err">no</span>{% endif %}</td>
+    {% else %}
+      <td class="n meta">oculta</td><td class="n meta">pendent</td><td></td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

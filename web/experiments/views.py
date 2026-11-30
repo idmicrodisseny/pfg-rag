@@ -9,10 +9,10 @@ import csv
 import json
 
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
-from . import grafics, resultats
-from .models import Execucio, Experiment, Pregunta
+from . import grafics, resultats, revisio
+from .models import Avaluacio, Execucio, Experiment, Pregunta, RevisioManual
 
 
 def llista_experiments(request):
@@ -118,3 +118,55 @@ def exportar(request, pk, format):
         return resposta
 
     raise Http404("Format no admès")
+
+
+def revisio_llista(request, pk):
+    """Mostra de respostes per a la revisió manual del jutge (D10)."""
+    experiment = get_object_or_404(Experiment, pk=pk)
+    mostra = revisio.mostra(experiment)
+    return render(request, "experiments/revisio_llista.html", {
+        "experiment": experiment, "mostra": mostra, "acord": revisio.acord(mostra),
+        "pendent": next((a for a in mostra if not hasattr(a, "revisio_manual")), None),
+        "tolerancia": revisio.TOLERANCIA,
+    })
+
+
+def revisio_detall(request, pk, avaluacio_id):
+    """Revisió a cegues: la puntuació del jutge només es mostra després de desar la pròpia."""
+    experiment = get_object_or_404(Experiment, pk=pk)
+    avaluacio = get_object_or_404(Avaluacio.objects.select_related(
+        "execucio__model_llm", "execucio__recuperacio__pregunta"), pk=avaluacio_id,
+        execucio__recuperacio__experiment=experiment)
+    mostra = revisio.mostra(experiment)
+    ids = [a.pk for a in mostra]
+    error = ""
+
+    if request.method == "POST":
+        try:
+            fidelitat = float(request.POST["fidelitat"].replace(",", "."))
+            rellevancia = (int(request.POST["rellevancia"]) - 1) / 4
+            assert 0 <= fidelitat <= 1 and 0 <= rellevancia <= 1
+        except (KeyError, ValueError, AssertionError):
+            error = "Cal indicar la fidelitat (0 a 1) i la rellevància (1 a 5)."
+        else:
+            RevisioManual.objects.update_or_create(avaluacio=avaluacio, defaults={
+                "fidelitat_manual": fidelitat, "rellevancia_manual": rellevancia,
+                "coincideix_amb_jutge": revisio.coincideix(avaluacio, fidelitat, rellevancia),
+                "comentari": request.POST.get("comentari", ""),
+            })
+            return redirect("experiments:revisio", pk=pk, avaluacio_id=avaluacio_id)
+
+    revisada = RevisioManual.objects.filter(avaluacio=avaluacio).first()
+    i = ids.index(avaluacio.pk) if avaluacio.pk in ids else None
+    dades_jutge = json.loads(avaluacio.resposta_bruta_jutge or "{}")
+    recuperacio = avaluacio.execucio.recuperacio
+    return render(request, "experiments/revisio.html", {
+        "experiment": experiment, "a": avaluacio, "e": avaluacio.execucio,
+        "pregunta": recuperacio.pregunta,
+        "fragments": recuperacio.fragments.select_related("document").order_by("ordre"),
+        "revisada": revisada, "error": error,
+        "afirmacions": dades_jutge.get("afirmacions", []), "justificacio": dades_jutge.get("justificacio", ""),
+        "posicio": (i + 1) if i is not None else None, "total": len(ids),
+        "seguent": ids[i + 1] if i is not None and i + 1 < len(ids) else None,
+        "escala": [round(x / 10, 1) for x in range(11)],
+    })

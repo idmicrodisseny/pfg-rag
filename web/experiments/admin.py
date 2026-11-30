@@ -68,4 +68,4 @@ class AvaluacioAdmin(admin.ModelAdmin):
 
 @admin.register(models.RevisioManual)
 class RevisioManualAdmin(admin.ModelAdmin):
-    list_display = ["avaluacio", "puntuacio_manual", "coincideix_amb_jutge"]
+    list_display = ["avaluacio", "fidelitat_manual", "rellevancia_manual", "coincideix_amb_jutge"]

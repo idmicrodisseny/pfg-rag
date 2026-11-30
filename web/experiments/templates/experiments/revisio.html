@@ -1,0 +1,53 @@
+{% extends "experiments/base.html" %}
+{% load format %}
+{% block titol %}Revisió {{ posicio }}/{{ total }} · {{ experiment.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:revisio_llista' experiment.pk %}">← Revisió manual</a>
+  {% if posicio %} · resposta {{ posicio }} de {{ total }}{% endif %}</p>
+<h1>{{ pregunta.codi }}. {{ pregunta.text }}</h1>
+<p class="meta">{{ e.model_llm.nom }} · repetició {{ e.repeticio }} ·
+  {% if pregunta.control_sense_resposta %}pregunta de control (la resposta no és al corpus){% else %}{{ pregunta.get_tipus_display }}, dificultat {{ pregunta.get_dificultat_display|lower }}{% endif %}</p>
+
+{% if pregunta.resposta_referencia %}
+<details><summary><strong>Resposta de referència</strong></summary><p>{{ pregunta.resposta_referencia }}</p></details>
+{% endif %}
+<h2>Context que va rebre el model</h2>
+{% for f in fragments %}
+<details><summary>[{{ f.ordre }}] {{ f.document.ruta_relativa }}</summary><pre>{{ f.text }}</pre></details>
+{% endfor %}
+
+<h2>Resposta del model</h2>
+<div class="targeta"><div class="resposta">{{ e.resposta }}</div></div>
+
+{% if not revisada %}
+<h2>La teva valoració</h2>
+{% if error %}<p class="etiqueta err" style="font-size:1rem;padding:.4rem .8rem">{{ error }}</p>{% endif %}
+<form method="post" class="targeta">
+  {% csrf_token %}
+  <p><strong>Fidelitat</strong>: quina proporció de les afirmacions de la resposta es pot deduir només del context?<br>
+  {% for v in escala %}<label style="margin-right:.6rem"><input type="radio" name="fidelitat" value="{{ v|stringformat:'.1f' }}" required> {{ v|num:1 }}</label>{% endfor %}</p>
+  <p><strong>Rellevància</strong>: fins a quin punt respon el que es pregunta, encara que sigui incorrecta?<br>
+    <label><input type="radio" name="rellevancia" value="1" required> 1 · no la respon</label>&nbsp;
+    <label><input type="radio" name="rellevancia" value="2"> 2 · gairebé fora de tema</label>&nbsp;
+    <label><input type="radio" name="rellevancia" value="3"> 3 · la respon en part</label>&nbsp;
+    <label><input type="radio" name="rellevancia" value="4"> 4 · amb omissions menors</label>&nbsp;
+    <label><input type="radio" name="rellevancia" value="5"> 5 · la respon del tot</label></p>
+  <p><label>Comentari (opcional)<br><textarea name="comentari" rows="2" style="width:100%"></textarea></label></p>
+  <button class="boto" type="submit">Desar i veure la valoració del jutge</button>
+</form>
+{% else %}
+<h2>Comparació amb el jutge</h2>
+<table style="max-width:600px">
+  <tr><th></th><th class="n">Fidelitat</th><th class="n">Rellevància</th></tr>
+  <tr><td>Tu</td><td class="n">{{ revisada.fidelitat_manual|num:2 }}</td><td class="n">{{ revisada.rellevancia_manual|num:2 }}</td></tr>
+  <tr><td>Jutge</td><td class="n">{{ a.faithfulness|num:2 }}</td><td class="n">{{ a.answer_relevancy|num:2 }}</td></tr>
+</table>
+<p>{% if revisada.coincideix_amb_jutge %}<span class="etiqueta ok">Coincidiu</span>{% else %}<span class="etiqueta err">No coincidiu</span>{% endif %}
+  {% if revisada.comentari %}<span class="meta"> · {{ revisada.comentari }}</span>{% endif %}</p>
+<h3>Afirmacions segons el jutge</h3>
+<ul>{% for c in afirmacions %}<li>{% if c.supported %}<span class="etiqueta ok">sostinguda</span>{% else %}<span class="etiqueta err">no sostinguda</span>{% endif %} {{ c.claim }}</li>{% endfor %}</ul>
+<p class="meta">{{ justificacio }}</p>
+{% if seguent %}<p><a class="boto" href="{% url 'experiments:revisio' experiment.pk seguent %}">Següent resposta →</a></p>
+{% else %}<p><a class="boto" href="{% url 'experiments:revisio_llista' experiment.pk %}">Tornar a la llista</a></p>{% endif %}
+{% endif %}
+{% endblock %}
