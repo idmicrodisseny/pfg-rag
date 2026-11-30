@@ -59,6 +59,9 @@ TEMPERATURA = 0.0
 MAX_TOKENS = 512
 NUM_CTX = 4096
 VERSIO_PROMPT = "v1"
+# Raonament intern de Gemini 3.x. gemini-3.8-flash no admet MINIMAL; amb LOW, el nivell
+# més baix que admet, no genera tokens de raonament (prova del 30-11-2026), com qwen3 sense "think"
+GEMINI_NIVELL_PENSAMENT = os.getenv("GEMINI_NIVELL_PENSAMENT") or "LOW"
 
 # Hipòtesis per estimar el cost (D9). Mentre valguin None, el cost no es calcula
 # i es pot recalcular més endavant a partir dels temps i dels tokens desats.

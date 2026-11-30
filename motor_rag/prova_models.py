@@ -85,7 +85,14 @@ if __name__ == "__main__":
         llistar_gemini()
         sys.exit()
 
-    models = models_disponibles(sys.argv[1:])
+    # --pensament MINIMAL (o LOW, MEDIUM, HIGH): fixa el raonament intern de Gemini per a aquesta prova
+    args = sys.argv[1:]
+    if "--pensament" in args:
+        i = args.index("--pensament")
+        config.GEMINI_NIVELL_PENSAMENT = args[i + 1].upper()
+        del args[i:i + 2]
+        print(f"Raonament de Gemini: {config.GEMINI_NIVELL_PENSAMENT}")
+    models = models_disponibles(args)
     preguntes = contextos(PREGUNTES)
 
     for proveidor, ident in models:

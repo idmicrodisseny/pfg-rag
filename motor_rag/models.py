@@ -146,6 +146,8 @@ def _generar_google(identificador, sistema, usuari, temperatura, max_tokens, num
             temperature=temperatura,
             max_output_tokens=max_tokens,
             seed=seed,
+            thinking_config=(types.ThinkingConfig(thinking_level=config.GEMINI_NIVELL_PENSAMENT)
+                             if config.GEMINI_NIVELL_PENSAMENT else None),
         ),
     )
     temps = time.perf_counter() - t0
