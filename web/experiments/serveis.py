@@ -139,3 +139,26 @@ def cost_estimat_eur(model_llm, resultat):
     usd = ((resultat.tokens_entrada or 0) * model_llm.preu_entrada_1M
            + sortida * model_llm.preu_sortida_1M) / Decimal(1_000_000)
     return round(usd * Decimal(str(config.TIPUS_CANVI_USD_EUR)), 8)
+
+
+def context_de(recuperacio):
+    """Reconstrueix el context d'una recuperació a partir dels fragments desats,
+    en el mateix format del prompt v1 que va rebre cada model."""
+    blocs = [f"[{f.ordre}] (source: {f.document.ruta_relativa})\n{f.text}"
+             for f in recuperacio.fragments.select_related("document").order_by("ordre")]
+    return "\n\n".join(blocs)
+
+
+def avaluar(pregunta, context, resposta):
+    """Avalua una resposta amb el model jutge (fidelitat i rellevància)."""
+    from motor_rag.avaluacio import avaluar as avaluar_motor
+    return avaluar_motor(pregunta, context, resposta)
+
+
+def model_jutge():
+    return config.JUTGE_MODEL
+
+
+def versio_prompt_jutge():
+    from motor_rag.avaluacio import VERSIO_PROMPT_JUTGE
+    return VERSIO_PROMPT_JUTGE

@@ -147,7 +147,7 @@ class Command(BaseCommand):
             contextos = {}
             for rep, recuperacio in pendents:
                 if recuperacio.pk not in contextos:
-                    contextos[recuperacio.pk] = self.context(recuperacio)
+                    contextos[recuperacio.pk] = serveis.context_de(recuperacio)
                 pregunta = recuperacio.pregunta
                 r = serveis.generar(model_llm, pregunta.text, contextos[recuperacio.pk], experiment)
                 if r.error.startswith("ConnectionError"):
@@ -178,14 +178,3 @@ class Command(BaseCommand):
 
             serveis.alliberar_model(model_llm)
         return errors
-
-    @staticmethod
-    def context(recuperacio):
-        """Reconstrueix el context a partir dels fragments desats, en el format del prompt v1.
-
-        Es fa a partir del registre i no tornant a consultar l'índex, de manera que el
-        context que rep cada model és, per construcció, el mateix que s'ha desat.
-        """
-        blocs = [f"[{f.ordre}] (source: {f.document.ruta_relativa})\n{f.text}"
-                 for f in recuperacio.fragments.select_related("document").order_by("ordre")]
-        return "\n\n".join(blocs)

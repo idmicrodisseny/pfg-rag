@@ -68,3 +68,7 @@ GEMINI_NIVELL_PENSAMENT = os.getenv("GEMINI_NIVELL_PENSAMENT") or "LOW"
 POTENCIA_GPU_W = None        # potència màxima de la GPU (nvidia-smi -q -d POWER)
 PREU_KWH_EUR = None          # preu de l'electricitat, en euros per kWh
 TIPUS_CANVI_USD_EUR = None   # euros per dòlar, per a les tarifes publicades en dòlars
+
+# Model jutge (D10): DeepSeek, compatible amb l'API d'OpenAI
+JUTGE_MODEL = "deepseek-flash"
+JUTGE_URL = "https://api.deepseek.com"
