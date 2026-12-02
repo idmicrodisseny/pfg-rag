@@ -52,6 +52,9 @@ OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+# Proveïdor fix dins d'OpenRouter (p. ex. el que es triï a la prova); buit = el que triï OpenRouter
+OPENROUTER_PROVEIDOR = os.getenv("OPENROUTER_PROVEIDOR", "")
 SEED = int(os.getenv("SEED", "42"))
 
 # Generació (D7, D8 i prompt v1)

@@ -9,6 +9,7 @@ Proveïdors:
   - ollama: models petits locals (llama3.2:3b, phi4-mini, qwen3:8b, mistral:7b-instruct)
   - google: Gemini Flash (Google AI Studio)
   - groq:   Llama 3.3 70B
+  - openrouter: Llama 3.3 70B a través d'OpenRouter (si no es pot fer servir Groq)
 """
 
 import time
@@ -194,10 +195,45 @@ def _generar_groq(identificador, sistema, usuari, temperatura, max_tokens, num_c
 
 
 # ---------------------------------------------------------------------------
+# OpenRouter (Llama 3.3 70B, alternativa a Groq)
+# ---------------------------------------------------------------------------
+
+@_reintentar
+def _generar_openrouter(identificador, sistema, usuari, temperatura, max_tokens, num_ctx, seed):
+    """OpenRouter encamina la petició a un dels proveïdors que serveixen el model.
+    Si es fixa OPENROUTER_PROVEIDOR, sempre es fa servir el mateix (sense alternatives),
+    perquè totes les execucions es facin en les mateixes condicions."""
+    from openai import OpenAI
+
+    client = OpenAI(api_key=config.OPENROUTER_API_KEY, base_url="https://openrouter.ai/api/v1", timeout=120)
+    extra = {}
+    if config.OPENROUTER_PROVEIDOR:
+        extra["provider"] = {"order": [config.OPENROUTER_PROVEIDOR], "allow_fallbacks": False}
+    t0 = time.perf_counter()
+    r = client.chat.completions.create(
+        model=identificador,
+        messages=[{"role": "system", "content": sistema}, {"role": "user", "content": usuari}],
+        temperature=temperatura, max_tokens=max_tokens, seed=seed, extra_body=extra or None,
+    )
+    temps = time.perf_counter() - t0
+
+    proveidor = (r.model_extra or {}).get("provider", "")
+    return ResultatGeneracio(
+        text=(r.choices[0].message.content or "").strip(),
+        temps_generacio_s=temps,
+        tokens_entrada=r.usage.prompt_tokens if r.usage else None,
+        tokens_sortida=r.usage.completion_tokens if r.usage else None,
+        versio_model=f"{r.model} · {proveidor}" if proveidor else r.model,
+        dispositiu="API",
+    )
+
+
+# ---------------------------------------------------------------------------
 # Punt d'entrada comú
 # ---------------------------------------------------------------------------
 
-_PROVEIDORS = {"ollama": _generar_ollama, "google": _generar_google, "groq": _generar_groq}
+_PROVEIDORS = {"ollama": _generar_ollama, "google": _generar_google, "groq": _generar_groq,
+               "openrouter": _generar_openrouter}
 
 
 def generar(proveidor, identificador, pregunta, context, *,

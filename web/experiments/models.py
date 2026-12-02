@@ -83,6 +83,7 @@ class ModelLLM(models.Model):
         OLLAMA = "ollama", "Ollama (local)"
         GOOGLE = "google", "Google AI Studio"
         GROQ = "groq", "Groq"
+        OPENROUTER = "openrouter", "OpenRouter"
 
     class Tipus(models.TextChoices):
         PETIT = "petit", "Petit"

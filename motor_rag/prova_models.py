@@ -27,6 +27,7 @@ MODELS = [
     ("ollama", "mistral:7b-instruct"),
     ("google", "gemini-3.8-flash"),
     ("groq", "llama-3.3-70b-versatile"),
+    ("openrouter", "meta-llama/llama-3.3-70b-instruct"),
 ]
 
 
@@ -75,6 +76,8 @@ def models_disponibles(filtre):
             print(f"- {ident}: falta GEMINI_API_KEY al .env")
         elif proveidor == "groq" and not config.GROQ_API_KEY:
             print(f"- {ident}: falta GROQ_API_KEY al .env")
+        elif proveidor == "openrouter" and not config.OPENROUTER_API_KEY:
+            print(f"- {ident}: falta OPENROUTER_API_KEY al .env")
         else:
             disponibles.append((proveidor, ident))
     return disponibles

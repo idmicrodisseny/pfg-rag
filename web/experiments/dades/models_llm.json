@@ -6,6 +6,6 @@
     {"nom": "Qwen3 8B", "proveidor": "ollama", "identificador": "qwen3:8b", "tipus": "petit", "local": true},
     {"nom": "Mistral 7B Instruct", "proveidor": "ollama", "identificador": "mistral:7b-instruct", "tipus": "petit", "local": true},
     {"nom": "Gemini Flash", "proveidor": "google", "identificador": "gemini-3.8-flash", "tipus": "gran", "local": false},
-    {"nom": "Llama 3.3 70B", "proveidor": "groq", "identificador": "llama-3.3-70b-versatile", "tipus": "gran", "local": false}
+    {"nom": "Llama 3.3 70B", "proveidor": "openrouter", "identificador": "meta-llama/llama-3.3-70b-instruct", "tipus": "gran", "local": false}
   ]
 }
