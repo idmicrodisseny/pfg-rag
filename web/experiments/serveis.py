@@ -122,16 +122,16 @@ def cost_estimat_eur(model_llm, resultat):
     """Cost estimat d'una execució en euros (D9), o None si falten hipòtesis.
 
     Models externs: tokens × tarifa pública per milió (els tokens de raonament es
-    facturen com a sortida). Models locals: potència de la GPU × temps × preu del kWh.
+    facturen com a sortida). Models locals: potència (GPU + CPU) × temps × preu del kWh.
     """
     from decimal import Decimal
 
     if resultat.error:
         return None
     if model_llm.local:
-        if config.POTENCIA_GPU_W is None or config.PREU_KWH_EUR is None:
+        if config.POTENCIA_INFERENCIA_W is None or config.PREU_KWH_EUR is None:
             return None
-        kwh = config.POTENCIA_GPU_W * resultat.temps_generacio_s / 3600 / 1000
+        kwh = config.POTENCIA_INFERENCIA_W * resultat.temps_generacio_s / 3600 / 1000
         return Decimal(str(round(kwh * config.PREU_KWH_EUR, 10)))
     if not (model_llm.preu_entrada_1M or model_llm.preu_sortida_1M) or config.TIPUS_CANVI_USD_EUR is None:
         return None

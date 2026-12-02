@@ -66,11 +66,17 @@ VERSIO_PROMPT = "v1"
 # més baix que admet, no genera tokens de raonament (prova del 30-11-2026), com qwen3 sense "think"
 GEMINI_NIVELL_PENSAMENT = os.getenv("GEMINI_NIVELL_PENSAMENT") or "LOW"
 
-# Hipòtesis per estimar el cost (D9). Mentre valguin None, el cost no es calcula
-# i es pot recalcular més endavant a partir dels temps i dels tokens desats.
-POTENCIA_GPU_W = None        # potència màxima de la GPU (nvidia-smi -q -d POWER)
-PREU_KWH_EUR = None          # preu de l'electricitat, en euros per kWh
-TIPUS_CANVI_USD_EUR = None   # euros per dòlar, per a les tarifes publicades en dòlars
+# Hipòtesis per estimar el cost (D9), decidides el 2-12-2026
+# Potència durant la generació local: cota superior amb la GPU i el processador al màxim,
+# perquè els models no caben sencers a la GPU i una part s'executa al processador.
+#   GPU RTX 3050 Laptop: 60 W (nvidia-smi, Max Power Limit)
+#   CPU Intel Core i7-11800H: 45 W (potència de disseny del fabricant, TDP)
+POTENCIA_INFERENCIA_W = 60 + 45
+# Preu mitjà de l'electricitat per a llars a Espanya, primer semestre de 2025 (Eurostat, nrg_pc_204,
+# consum de 2.500 a 5.000 kWh/any, impostos inclosos): 26,1 € per 100 kWh
+PREU_KWH_EUR = 0.261
+# Canvi de referència del BCE de l'11-11-2026: 1 EUR = 1,1127 USD
+TIPUS_CANVI_USD_EUR = round(1 / 1.1127, 4)
 
 # Model jutge (D10): DeepSeek, compatible amb l'API d'OpenAI
 JUTGE_MODEL = "deepseek-flash"
