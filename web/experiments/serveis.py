@@ -23,7 +23,7 @@ def parametres_corpus():
     }
 
 
-def estat_index(mida_lot=5000):
+def estat_index(nom_colleccio=None, mida_lot=5000):
     """Llegeix l'índex de Chroma sense calcular cap embedding.
 
     Retorna el nombre total de fragments, el nombre de fragments per fitxer
@@ -32,7 +32,7 @@ def estat_index(mida_lot=5000):
     import chromadb  # s'importa aquí perquè carregar l'aplicació web no depengui de Chroma
 
     client = chromadb.PersistentClient(path=str(config.DIR_INDEX))
-    colleccio = client.get_collection(config.COLLECCIO)
+    colleccio = client.get_collection(nom_colleccio or config.COLLECCIO)
     total = colleccio.count()
 
     per_fitxer = Counter()
@@ -45,9 +45,27 @@ def estat_index(mida_lot=5000):
     return total, per_fitxer, data_index
 
 
-def ruta_document(ruta_relativa):
-    """Ruta absoluta d'un fitxer del corpus a partir de la seva ruta relativa."""
-    return config.DIR_CORPUS / ruta_relativa
+def ruta_document(ruta_relativa, ruta_corpus=None):
+    """Ruta absoluta d'un fitxer del corpus a partir de la seva ruta relativa.
+
+    ruta_corpus és la carpeta arrel del corpus relativa al repositori (camp Corpus.ruta);
+    per defecte, la del corpus principal.
+    """
+    arrel = config.ARREL / ruta_corpus if ruta_corpus else config.DIR_CORPUS
+    return arrel / ruta_relativa
+
+
+# Carpeta on es desen els corpus afegits des de la interfície
+DIR_CORPUS_USUARI = "corpus/usuari"
+
+
+def carpeta_usuari(nom):
+    return config.ARREL / DIR_CORPUS_USUARI / nom
+
+
+def parametres_corpus_usuari(nom):
+    """Paràmetres d'un corpus afegit: mateix model i fragmentació que el principal (D5)."""
+    return {**parametres_corpus(), "ruta": DIR_CORPUS_USUARI, "colleccio_chroma": f"corpus_{nom}"}
 
 
 # ---------------------------------------------------------------------------
@@ -60,10 +78,10 @@ def text_prompt(versio):
     return text_complet(versio)
 
 
-def obrir_index():
+def obrir_index(nom_colleccio=None):
     """Obre l'índex per fer consultes (embeddings de la pregunta a la CPU)."""
     from motor_rag.recuperacio import carregar_index
-    return carregar_index()
+    return carregar_index(nom_colleccio or config.COLLECCIO)
 
 
 def recuperar(index, pregunta, k):

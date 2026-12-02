@@ -1,0 +1,31 @@
+{% extends "experiments/base.html" %}
+{% block titol %}Consulta individual · {{ projecte.nom }}{% endblock %}
+{% block contingut %}
+<h1>Consulta individual</h1>
+<div class="targeta" style="border-left:4px solid #e0a43a;margin-bottom:1rem">
+  <strong>Només preguntes sobre la documentació.</strong> El sistema respon a partir dels fragments de la documentació
+  del corpus triat. Si la pregunta no hi té resposta, els models han de dir
+  <em>«The provided documentation does not contain this information.»</em> Les preguntes s'han de fer en anglès,
+  la llengua de la documentació.
+  <br><span class="meta">Aquesta pantalla és de demostració: les consultes no tenen resposta de referència, no les avalua el jutge
+  i no formen part dels resultats de l'experiment.</span>
+</div>
+<form method="post" class="targeta" style="max-width:820px">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p><label>{{ form.corpus.label }}<br>{{ form.corpus }}</label></p>
+  <p><label>{{ form.pregunta.label }}<br>{{ form.pregunta }}</label> {{ form.pregunta.errors }}
+    <span class="meta">Exemple: «How do I restrict a Django REST Framework view to authenticated users?»</span></p>
+  <div class="graella" style="grid-template-columns:1fr 1fr">
+    <div><strong>{{ form.models_grans.label }}</strong>{{ form.models_grans }}</div>
+    <div><strong>{{ form.models_petits.label }}</strong>{{ form.models_petits }}</div>
+  </div>
+  <p class="meta">Els models locals necessiten Ollama en marxa. Mistral i Qwen3 poden trigar més d'un minut.</p>
+  <button class="boto" type="submit">Preguntar</button>
+</form>
+{% if anteriors %}
+<h2>Consultes anteriors</h2>
+<ul>{% for e in anteriors %}<li><a href="{% url 'experiments:consulta_resultat' e.pk %}">{{ e.nom|slice:"10:" }}</a>
+  <span class="meta">· {{ e.data_creacio|date:"d/m/Y H:i" }} · {{ e.corpus.nom }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

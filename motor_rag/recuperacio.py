@@ -21,23 +21,23 @@ def _client():
     return chromadb.PersistentClient(path=str(config.DIR_INDEX))
 
 
-def construir_index(fragments):
+def construir_index(fragments, nom_colleccio=config.COLLECCIO):
     """Calcula els embeddings dels fragments i els desa a Chroma, substituint l'índex anterior."""
     client = _client()
     try:
-        client.delete_collection(config.COLLECCIO)
+        client.delete_collection(nom_colleccio)
     except Exception:
         pass  # la col·lecció encara no existia
-    colleccio = client.create_collection(config.COLLECCIO, metadata={"hnsw:space": "cosine"})
+    colleccio = client.create_collection(nom_colleccio, metadata={"hnsw:space": "cosine"})
     store = ChromaVectorStore(chroma_collection=colleccio)
     context = StorageContext.from_defaults(vector_store=store)
     return VectorStoreIndex(fragments, storage_context=context,
                             embed_model=model_embeddings(), show_progress=True)
 
 
-def carregar_index():
+def carregar_index(nom_colleccio=config.COLLECCIO):
     """Obre l'índex ja construït sense recalcular res."""
-    colleccio = _client().get_collection(config.COLLECCIO)
+    colleccio = _client().get_collection(nom_colleccio)
     store = ChromaVectorStore(chroma_collection=colleccio)
     return VectorStoreIndex.from_vector_store(
         store, embed_model=model_embeddings(config.DISPOSITIU_CONSULTA))

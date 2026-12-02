@@ -1,0 +1,35 @@
+{% extends "experiments/base.html" %}
+{% load format %}
+{% block capcalera %}{% if pendent %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block titol %}Consulta · {{ experiment.projecte.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:consulta' experiment.projecte.pk %}">← Nova consulta</a></p>
+<h1>{% if pregunta %}{{ pregunta.text }}{% else %}{{ experiment.nom|slice:"10:" }}{% endif %}</h1>
+<p class="meta">Consulta individual de demostració · documentació {{ experiment.corpus.nom }} · {{ fetes }} de {{ previstes }} respostes
+  {% if pendent %}<span class="etiqueta avis">generant…</span>{% endif %}</p>
+{% if linies %}<pre class="registre">{{ linies|join:"
+" }}</pre>{% endif %}
+
+{% for titol, respostes in grups %}
+<h3 style="margin:1rem 0 .4rem">{{ titol }}</h3>
+<div class="graella">
+  {% for model_llm, e in respostes %}
+  <div class="targeta">
+    <h3>{{ model_llm.nom }} <span class="meta">{{ model_llm.identificador }}</span></h3>
+    {% if not e %}<p class="meta">{% if pendent %}Generant la resposta…{% else %}Sense resposta.{% endif %}</p>
+    {% elif e.error %}<span class="etiqueta err">error</span><p class="resposta">{{ e.error }}</p>
+    {% else %}
+      <p class="meta">{{ e.temps_generacio_s|num }} s · {{ e.tokens_sortida }} tokens{% if e.cost_estimat_eur %} · {{ e.cost_estimat_eur|num:5 }} €{% endif %}
+        {% if e.abstencio %} · <span class="etiqueta avis">la documentació no ho conté</span>{% endif %}</p>
+      <div class="resposta">{{ e.resposta }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<h2>Context recuperat</h2>
+{% for f in fragments %}
+<details><summary>[{{ f.ordre }}] {{ f.document.ruta_relativa }} <span class="meta">· similitud {{ f.puntuacio|num:3 }}</span></summary><pre>{{ f.text }}</pre></details>
+{% empty %}<p class="meta">{% if pendent %}Recuperant…{% else %}No hi ha context recuperat.{% endif %}</p>{% endfor %}
+{% endblock %}

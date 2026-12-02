@@ -6,10 +6,11 @@
 {% if projecte.descripcio %}<p>{{ projecte.descripcio }}</p>{% endif %}
 
 <h2>Corpus</h2>
-{% if corpus %}
-<p><a href="{% url 'experiments:corpus' projecte.pk %}">{{ corpus.nom }}</a> · {{ corpus.documents.count }} documents ·
-  {{ corpus.num_fragments }} fragments · indexat el {{ corpus.data_indexacio|date:"d/m/Y H:i"|default:"–" }}</p>
-{% else %}<p class="meta">Aquest projecte no té corpus.</p>{% endif %}
+{% for c in corpus_llista %}
+<p><a href="{% url 'experiments:corpus' projecte.pk %}">{{ c.nom }}</a> · {{ c.documents.count }} documents ·
+  {{ c.num_fragments }} fragments · indexat el {{ c.data_indexacio|date:"d/m/Y H:i"|default:"–" }}</p>
+{% empty %}<p class="meta">Aquest projecte no té corpus.</p>{% endfor %}
+<p><a href="{% url 'experiments:consulta' projecte.pk %}">Fer una consulta individual</a></p>
 
 <h2>Experiments</h2>
 <p><a class="boto" href="{% url 'experiments:experiment_nou' projecte.pk %}">Configurar un experiment nou</a></p>

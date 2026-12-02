@@ -36,6 +36,9 @@ EXTENSIONS_PER_FONT = {
     "docker": ".md",
 }
 
+# Ingestió de les carpetes de documentació afegides per l'usuari
+EXTENSIONS_CARPETA = (".md", ".markdown", ".txt", ".rst")
+
 # Ingestió: rutes que no són contingut de documentació sinó
 # infraestructura del lloc web (temes, compilació, instruccions internes)
 EXCLUSIONS = (

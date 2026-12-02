@@ -2,33 +2,57 @@
 {% block capcalera %}{% if indexant %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
 {% block titol %}Corpus · {{ projecte.nom }}{% endblock %}
 {% block contingut %}
-<p class="meta"><a href="{% url 'experiments:projecte' projecte.pk %}">← {{ projecte.nom }}</a></p>
-<h1>Corpus</h1>
-{% if corpus %}
-<p class="meta">
-  Col·lecció {{ corpus.colleccio_chroma }} · model d'embeddings {{ corpus.model_embeddings }} ·
-  fragments de {{ corpus.mida_fragment }} tokens amb solapament de {{ corpus.solapament }} ·
-  indexat el {{ corpus.data_indexacio|date:"d/m/Y H:i"|default:"–" }}{% if corpus.dispositiu %} amb {{ corpus.dispositiu }}{% endif %}
-</p>
-<table style="max-width:600px">
-  <tr><th>Font</th><th class="n">Documents</th><th class="n">Fragments</th></tr>
-  {% for font, docs, frags in fonts %}<tr><td>{{ font }}</td><td class="n">{{ docs }}</td><td class="n">{{ frags }}</td></tr>{% endfor %}
-  <tr style="font-weight:600"><td>Total</td><td class="n">{{ corpus.documents.count }}</td><td class="n">{{ corpus.num_fragments }}</td></tr>
-</table>
-{% else %}<p class="meta">Aquest projecte no té corpus.</p>{% endif %}
+<h1>Corpus del projecte</h1>
+{% for c, fonts in llista %}
+<div class="targeta" style="margin-bottom:.8rem">
+  <h3>{{ c.nom }}</h3>
+  <p class="meta">Carpeta {{ c.ruta }} · col·lecció {{ c.colleccio_chroma }} · model {{ c.model_embeddings }} ·
+    fragments de {{ c.mida_fragment }} tokens amb solapament de {{ c.solapament }} ·
+    indexat el {{ c.data_indexacio|date:"d/m/Y H:i"|default:"–" }}</p>
+  <table style="max-width:600px">
+    <tr><th>Font</th><th class="n">Documents</th><th class="n">Fragments</th></tr>
+    {% for font, docs, frags in fonts %}<tr><td>{{ font }}</td><td class="n">{{ docs }}</td><td class="n">{{ frags }}</td></tr>{% endfor %}
+    <tr style="font-weight:600"><td>Total</td><td class="n">{{ c.documents.count }}</td><td class="n">{{ c.num_fragments }}</td></tr>
+  </table>
+</div>
+{% empty %}<p class="meta">Aquest projecte encara no té cap corpus.</p>{% endfor %}
+{% if indexant %}<p><span class="etiqueta avis">Indexació en marxa</span> <span class="meta">La pàgina s'actualitza sola.</span></p>{% endif %}
 
-<h2>Afegir documents i reindexar</h2>
-<p>Els documents del corpus són a la carpeta <code>{{ dir_corpus }}</code>, una subcarpeta per font. Per afegir-ne,
-  copia els fitxers a la subcarpeta corresponent i reconstrueix l'índex. La reconstrucció fa la ingestió, la fragmentació
-  i els embeddings de tot el corpus (uns vuit minuts amb la GPU) i després actualitza el registre.</p>
-<p class="meta">Atenció: reconstruir l'índex després d'haver fet experiments canvia el context que rebrien els models
-  en experiments nous, de manera que els resultats deixarien de ser comparables amb els anteriors.</p>
-<form method="post" class="targeta">
-  {% csrf_token %}
-  <label><input type="checkbox" name="confirmo" value="1"> Entenc que es reconstruirà l'índex sencer</label>
-  <p><button class="boto" type="submit" {% if indexant %}disabled{% endif %}>Reconstruir l'índex</button>
-  {% if indexant %}<span class="etiqueta avis">indexació en marxa</span>{% endif %}</p>
+<h2>Afegir la teva documentació</h2>
+<p>Pots afegir una carpeta amb documentació pròpia (fitxers <code>.md</code>, <code>.markdown</code>, <code>.txt</code> o <code>.rst</code>,
+  també dins de subcarpetes). Es desarà com un corpus nou del projecte, amb el mateix model d'embeddings i la mateixa fragmentació
+  que el corpus principal, i es podrà fer servir a les consultes individuals.</p>
+<p class="meta">Els experiments de la memòria es fan amb el corpus principal i la bateria v1. Un corpus propi no té bateria de preguntes,
+  de manera que serveix per provar el sistema amb altres documents, no per a l'avaluació.</p>
+<form method="post" enctype="multipart/form-data" class="targeta" id="form-carpeta">
+  {% csrf_token %}<input type="hidden" name="accio" value="afegir"><input type="hidden" name="rutes" id="rutes">
+  {{ form_nou.non_field_errors }}
+  <p><label>{{ form_nou.nom.label }}<br>{{ form_nou.nom }}</label> {{ form_nou.nom.errors }}<br>
+    <span class="meta">{{ form_nou.nom.help_text }}</span></p>
+  <p><label>Carpeta<br><input type="file" name="fitxers" id="fitxers" webkitdirectory directory multiple></label></p>
+  <button class="boto" type="submit" {% if indexant %}disabled{% endif %}>Afegir i indexar</button>
 </form>
-{% if linies %}<h3>Última indexació</h3><pre class="registre">{{ linies|join:"
+<script>
+  // El navegador només envia el nom de cada fitxer: aquí s'hi afegeix la ruta dins de la carpeta
+  document.getElementById("form-carpeta").addEventListener("submit", function () {
+    var fitxers = document.getElementById("fitxers").files, rutes = [];
+    for (var i = 0; i < fitxers.length; i++) rutes.push(fitxers[i].webkitRelativePath || fitxers[i].name);
+    document.getElementById("rutes").value = JSON.stringify(rutes);
+  });
+</script>
+{% if linies_usuari %}<h3>Última indexació d'una carpeta afegida</h3><pre class="registre">{{ linies_usuari|join:"
+" }}</pre>{% endif %}
+
+<h2>Reconstruir l'índex del corpus principal</h2>
+<p>Els documents del corpus principal són a <code>{{ dir_corpus }}</code>, una subcarpeta per font. La reconstrucció fa la ingestió,
+  la fragmentació i els embeddings de tot el corpus (uns vuit minuts amb la GPU) i després actualitza el registre.</p>
+<p class="meta">Atenció: reconstruir l'índex després d'haver fet experiments canvia el context que rebrien els models en experiments
+  nous, de manera que els resultats deixarien de ser comparables amb els anteriors.</p>
+<form method="post" class="targeta">
+  {% csrf_token %}<input type="hidden" name="accio" value="reindexar">
+  <label><input type="checkbox" name="confirmo" value="1"> Entenc que es reconstruirà l'índex sencer</label>
+  <p><button class="boto" type="submit" {% if indexant %}disabled{% endif %}>Reconstruir l'índex</button></p>
+</form>
+{% if linies %}<h3>Última reconstrucció</h3><pre class="registre">{{ linies|join:"
 " }}</pre>{% endif %}
 {% endblock %}

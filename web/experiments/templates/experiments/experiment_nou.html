@@ -12,9 +12,11 @@
     <div><strong>{{ form.models_petits.label }}</strong>{{ form.models_petits }}</div>
   </div>
   <p class="meta">Per comparar, tria com a mínim un model gran i un de petit.</p>
-  <p><label>{{ form.bateria.label }}<br>{{ form.bateria }}</label></p>
+  <p><label>{{ form.corpus.label }}<br>{{ form.corpus }}</label> &nbsp;
+     <label>{{ form.bateria.label }}<br>{{ form.bateria }}</label></p>
+  <p class="meta">La bateria v1 és sobre la documentació de Django, DRF, Vue, Quasar i Docker: fes-la servir amb el corpus principal.</p>
   <p><label>{{ form.repeticions.label }} {{ form.repeticions }}</label> &nbsp; <label>{{ form.k.label }} {{ form.k }}</label></p>
-  <p class="meta">Paràmetres fixos del protocol, iguals per a tots els models: corpus {{ corpus.nom }}, temperatura {{ fix.temperatura }},
+  <p class="meta">Paràmetres fixos del protocol, iguals per a tots els models: temperatura {{ fix.temperatura }},
     màxim {{ fix.max_tokens }} tokens de sortida, finestra de context de {{ fix.num_ctx }} tokens als models locals i prompt {{ fix.prompt }}.</p>
   <button class="boto" type="submit">Crear l'experiment</button>
 </form>

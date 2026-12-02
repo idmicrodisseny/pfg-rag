@@ -52,6 +52,24 @@ def reindexar():
                    "indexacio")
 
 
+def indexar_carpeta(projecte, nom):
+    """Indexa una carpeta afegida (corpus/usuari/<nom>) i la registra al projecte."""
+    carpeta = f"corpus/usuari/{nom}"
+    return llancar(["-u", "-c",
+                    "import subprocess, sys; "
+                    f"r = subprocess.run([sys.executable, '-u', '-m', 'motor_rag.indexar', '--carpeta', '{carpeta}', "
+                    f"'--colleccio', 'corpus_{nom}'], cwd='..'); "
+                    "sys.exit(r.returncode or subprocess.run([sys.executable, '-u', 'manage.py', "
+                    f"'registrar_corpus', '{projecte.pk}', '{nom}']).returncode)"],
+                   f"indexacio_{nom}")
+
+
+def consulta(experiment, pregunta):
+    """Executa una consulta individual: una pregunta, una repetició, amb els models triats."""
+    return llancar(["-u", "manage.py", "executar_experiment", str(experiment.pk), "--pregunta", str(pregunta.pk)],
+                   f"consulta_{experiment.pk}")
+
+
 def ultimes_linies(ruta, n=12):
     """Últimes línies d'un fitxer de sortida, per mostrar-les a la pantalla."""
     try:

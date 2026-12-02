@@ -16,6 +16,8 @@ from .models import Avaluacio, Execucio, Experiment, Pregunta, RevisioManual
 
 def detall_experiment(request, pk):
     experiment = get_object_or_404(Experiment, pk=pk)
+    if experiment.mode == Experiment.Mode.INDIVIDUAL:
+        return redirect("experiments:consulta_resultat", pk=pk)
     recuperacions = {r.pregunta_id: r for r in experiment.recuperacions.all()}
     preguntes = [(p, recuperacions.get(p.pk)) for p in experiment.bateria.preguntes.order_by("id")]
     fetes, previstes = resultats.progres(experiment)

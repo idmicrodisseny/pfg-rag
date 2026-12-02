@@ -20,7 +20,8 @@ def _mitjana_desviacio(valors):
 
 def progres(experiment):
     """Execucions fetes (sense error) respecte de les previstes."""
-    previstes = experiment.bateria.preguntes.count() * experiment.models_llm.count() * experiment.repeticions
+    n_preguntes = experiment.bateria.preguntes.count() if experiment.bateria else 1   # consulta individual
+    previstes = n_preguntes * experiment.models_llm.count() * experiment.repeticions
     fetes = Execucio.objects.filter(recuperacio__experiment=experiment, error="").count()
     return fetes, previstes
 

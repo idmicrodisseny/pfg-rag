@@ -20,24 +20,26 @@ def hash_fitxer(ruta):
     return resum.hexdigest()
 
 
-def registrar_corpus(projecte, temps_indexacio=None):
-    """Crea o actualitza el corpus del projecte a partir de l'índex de Chroma.
+def registrar_corpus(projecte, temps_indexacio=None, parametres=None, nom=None):
+    """Crea o actualitza un corpus del projecte a partir de la seva col·lecció de Chroma.
 
-    Retorna el corpus i el nombre de documents. Llança FileNotFoundError si un
-    fitxer de l'índex ja no és al corpus original.
+    Sense paràmetres, registra el corpus principal (corpus/raw). Per a un corpus afegit
+    per l'usuari, cal passar-ne els paràmetres (serveis.parametres_corpus_usuari) i el nom.
+    Retorna el corpus i el nombre de documents. Llança FileNotFoundError si un fitxer
+    de l'índex ja no és a la carpeta del corpus.
     """
-    parametres = serveis.parametres_corpus()
-    total, per_fitxer, data_index = serveis.estat_index()
+    parametres = parametres or serveis.parametres_corpus()
+    total, per_fitxer, data_index = serveis.estat_index(parametres["colleccio_chroma"])
 
     valors = {**parametres, "num_fragments": total, "data_indexacio": data_index}
     if temps_indexacio is not None:
         valors["temps_indexacio_s"] = temps_indexacio
     corpus, _ = Corpus.objects.update_or_create(
-        projecte=projecte, nom=parametres["colleccio_chroma"], defaults=valors
+        projecte=projecte, nom=nom or parametres["colleccio_chroma"], defaults=valors
     )
 
     for ruta_relativa, num_fragments in sorted(per_fitxer.items()):
-        ruta = serveis.ruta_document(ruta_relativa)
+        ruta = serveis.ruta_document(ruta_relativa, parametres["ruta"])
         if not ruta.exists():
             raise FileNotFoundError(f"El fitxer {ruta_relativa} és a l'índex però no al corpus.")
         Document.objects.update_or_create(

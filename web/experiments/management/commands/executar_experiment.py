@@ -21,7 +21,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from experiments import serveis
-from experiments.models import Document, Execucio, Experiment, FragmentRecuperat, Recuperacio
+from experiments.models import Document, Execucio, Experiment, FragmentRecuperat, Pregunta, Recuperacio
 
 
 def commit_actual():
@@ -46,6 +46,7 @@ class Command(BaseCommand):
         parser.add_argument("experiment", type=int)
         parser.add_argument("--preguntes", nargs="+", help="Limita l'execució a aquests codis de pregunta.")
         parser.add_argument("--repeticions", type=int, help="Limita el nombre de repeticions (prova parcial).")
+        parser.add_argument("--pregunta", type=int, help="Consulta individual: identificador de la pregunta.")
 
     def handle(self, *args, **o):
         try:
@@ -53,12 +54,17 @@ class Command(BaseCommand):
         except Experiment.DoesNotExist:
             raise CommandError(f"No existeix l'experiment {o['experiment']}.")
 
-        preguntes = list(experiment.bateria.preguntes.order_by("id"))
+        if o["pregunta"]:   # consulta individual (fora de la bateria)
+            preguntes = list(Pregunta.objects.filter(pk=o["pregunta"]))
+            if not preguntes:
+                raise CommandError(f"No existeix la pregunta {o['pregunta']}.")
+        else:
+            preguntes = list(experiment.bateria.preguntes.order_by("id"))
         if o["preguntes"]:
             preguntes = [p for p in preguntes if p.codi in o["preguntes"]]
         repeticions = min(o["repeticions"] or experiment.repeticions, experiment.repeticions)
         models_llm = list(experiment.models_llm.order_by("-local", "nom"))
-        parcial = bool(o["preguntes"]) or repeticions < experiment.repeticions
+        parcial = (bool(o["preguntes"]) or repeticions < experiment.repeticions) and not o["pregunta"]
 
         experiment.estat = Experiment.Estat.EN_CURS
         experiment.data_inici = experiment.data_inici or timezone.now()
@@ -103,7 +109,7 @@ class Command(BaseCommand):
 
         documents = dict(Document.objects.filter(corpus=experiment.corpus)
                          .values_list("ruta_relativa", "pk"))
-        index = serveis.obrir_index()
+        index = serveis.obrir_index(experiment.corpus.colleccio_chroma)
         for pregunta in pendents:
             temps, fragments, _ = serveis.recuperar(index, pregunta.text, experiment.k)
             fonts = set(pregunta.fitxers_font)

@@ -81,6 +81,39 @@ def carregar_corpus(fonts=None):
 
     return documents
 
+
+
+def carregar_carpeta(carpeta):
+    """Llegeix una carpeta de documentació qualsevol (corpus afegit per l'usuari).
+
+    Es llegeixen tots els fitxers Markdown, de text i reStructuredText de la carpeta
+    i de les seves subcarpetes. La ruta de cada document es desa relativa a la
+    carpeta pare, de manera que comença pel nom de la carpeta (que fa de font).
+    """
+    from pathlib import Path
+    carpeta = Path(carpeta)
+    documents = []
+    for ruta in sorted(carpeta.rglob("*")):
+        if not ruta.is_file() or ruta.suffix.lower() not in config.EXTENSIONS_CARPETA:
+            continue
+        fitxer = ruta.relative_to(carpeta.parent).as_posix()
+        text = ruta.read_text(encoding="utf-8", errors="replace")
+        titol = ""
+        if ruta.suffix.lower() in (".md", ".markdown"):
+            text, titol = netejar_markdown(text)
+        if not text.strip():
+            continue
+        if titol and not text.startswith("#"):
+            text = f"# {titol}\n\n{text}"
+        documents.append(Document(
+            id_=fitxer, text=text,
+            metadata={"tecnologia": carpeta.name, "fitxer": fitxer, "titol": titol},
+            excluded_embed_metadata_keys=["tecnologia", "fitxer", "titol"],
+            excluded_llm_metadata_keys=["tecnologia", "fitxer", "titol"],
+        ))
+    return documents
+
+
 def fragmentar(documents):
     """Divideix els documents en fragments de MIDA_FRAGMENT tokens del model d'embeddings."""
     tokenitzador = AutoTokenizer.from_pretrained(config.MODEL_EMBEDDINGS)
