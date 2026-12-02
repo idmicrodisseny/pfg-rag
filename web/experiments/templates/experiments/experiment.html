@@ -13,6 +13,7 @@
   inici {{ experiment.data_inici|date:"d/m/Y H:i"|default:"–" }} · final {{ experiment.data_fi|date:"d/m/Y H:i"|default:"–" }}
 </p>
 <p>
+  <a class="boto" href="{% url 'experiments:execucio' experiment.pk %}">Execució i avaluació</a>
   <a class="boto" href="{% url 'experiments:exportar' experiment.pk 'csv' %}">Exportar CSV</a>
   <a class="boto" href="{% url 'experiments:exportar' experiment.pk 'json' %}">Exportar JSON</a>
   <a class="boto" href="{% url 'experiments:revisio_llista' experiment.pk %}">Revisió manual del jutge</a>

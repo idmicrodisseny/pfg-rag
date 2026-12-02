@@ -2,6 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
+{% block capcalera %}{% endblock %}
 <title>{% block titol %}Comparativa de models amb RAG{% endblock %}</title>
 <style>
   :root { --vora: #d8dde3; --suau: #f5f7f9; --text2: #5b6672; --accent: #2f5d8a; }
@@ -26,10 +27,18 @@
   details { border: 1px solid var(--vora); border-radius: .3rem; padding: .4rem .7rem; margin-bottom: .4rem; }
   details pre { white-space: pre-wrap; font-size: .8rem; max-height: 320px; overflow: auto; }
   nav.preguntes a { margin-right: .8rem; }
+  .missatge { padding: .5rem .8rem; border-radius: .3rem; margin-bottom: .8rem; }
+  .missatge.success { background: #e3f3e6; } .missatge.error { background: #fbe4e4; }
+  form p { margin: .5rem 0; } input[type=text], textarea, select { font: inherit; padding: .3rem; }
+  button.boto { background: white; cursor: pointer; font: inherit; }
+  button.boto:disabled { opacity: .5; cursor: default; }
+  pre.registre { background: #1d2329; color: #e8eaed; padding: .6rem .8rem; border-radius: .3rem; font-size: .8rem; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <header><a href="{% url 'experiments:llista' %}">Comparativa de models grans i petits amb RAG</a></header>
-<main>{% block contingut %}{% endblock %}</main>
+<main>
+{% for m in messages %}<div class="missatge {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% block contingut %}{% endblock %}</main>
 </body>
 </html>

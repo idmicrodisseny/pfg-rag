@@ -1,0 +1,21 @@
+{% extends "experiments/base.html" %}
+{% block titol %}Nou experiment · {{ projecte.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:projecte' projecte.pk %}">← {{ projecte.nom }}</a></p>
+<h1>Configurar un experiment</h1>
+<form method="post" class="targeta" style="max-width:760px">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p><label>Nom de l'experiment<br>{{ form.nom }}</label> {{ form.nom.errors }}</p>
+  <div class="graella" style="grid-template-columns:1fr 1fr">
+    <div><strong>{{ form.models_grans.label }}</strong>{{ form.models_grans }}</div>
+    <div><strong>{{ form.models_petits.label }}</strong>{{ form.models_petits }}</div>
+  </div>
+  <p class="meta">Per comparar, tria com a mínim un model gran i un de petit.</p>
+  <p><label>{{ form.bateria.label }}<br>{{ form.bateria }}</label></p>
+  <p><label>{{ form.repeticions.label }} {{ form.repeticions }}</label> &nbsp; <label>{{ form.k.label }} {{ form.k }}</label></p>
+  <p class="meta">Paràmetres fixos del protocol, iguals per a tots els models: corpus {{ corpus.nom }}, temperatura {{ fix.temperatura }},
+    màxim {{ fix.max_tokens }} tokens de sortida, finestra de context de {{ fix.num_ctx }} tokens als models locals i prompt {{ fix.prompt }}.</p>
+  <button class="boto" type="submit">Crear l'experiment</button>
+</form>
+{% endblock %}

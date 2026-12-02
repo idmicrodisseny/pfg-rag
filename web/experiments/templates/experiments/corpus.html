@@ -1,0 +1,34 @@
+{% extends "experiments/base.html" %}
+{% block capcalera %}{% if indexant %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+{% block titol %}Corpus · {{ projecte.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:projecte' projecte.pk %}">← {{ projecte.nom }}</a></p>
+<h1>Corpus</h1>
+{% if corpus %}
+<p class="meta">
+  Col·lecció {{ corpus.colleccio_chroma }} · model d'embeddings {{ corpus.model_embeddings }} ·
+  fragments de {{ corpus.mida_fragment }} tokens amb solapament de {{ corpus.solapament }} ·
+  indexat el {{ corpus.data_indexacio|date:"d/m/Y H:i"|default:"–" }}{% if corpus.dispositiu %} amb {{ corpus.dispositiu }}{% endif %}
+</p>
+<table style="max-width:600px">
+  <tr><th>Font</th><th class="n">Documents</th><th class="n">Fragments</th></tr>
+  {% for font, docs, frags in fonts %}<tr><td>{{ font }}</td><td class="n">{{ docs }}</td><td class="n">{{ frags }}</td></tr>{% endfor %}
+  <tr style="font-weight:600"><td>Total</td><td class="n">{{ corpus.documents.count }}</td><td class="n">{{ corpus.num_fragments }}</td></tr>
+</table>
+{% else %}<p class="meta">Aquest projecte no té corpus.</p>{% endif %}
+
+<h2>Afegir documents i reindexar</h2>
+<p>Els documents del corpus són a la carpeta <code>{{ dir_corpus }}</code>, una subcarpeta per font. Per afegir-ne,
+  copia els fitxers a la subcarpeta corresponent i reconstrueix l'índex. La reconstrucció fa la ingestió, la fragmentació
+  i els embeddings de tot el corpus (uns vuit minuts amb la GPU) i després actualitza el registre.</p>
+<p class="meta">Atenció: reconstruir l'índex després d'haver fet experiments canvia el context que rebrien els models
+  en experiments nous, de manera que els resultats deixarien de ser comparables amb els anteriors.</p>
+<form method="post" class="targeta">
+  {% csrf_token %}
+  <label><input type="checkbox" name="confirmo" value="1"> Entenc que es reconstruirà l'índex sencer</label>
+  <p><button class="boto" type="submit" {% if indexant %}disabled{% endif %}>Reconstruir l'índex</button>
+  {% if indexant %}<span class="etiqueta avis">indexació en marxa</span>{% endif %}</p>
+</form>
+{% if linies %}<h3>Última indexació</h3><pre class="registre">{{ linies|join:"
+" }}</pre>{% endif %}
+{% endblock %}

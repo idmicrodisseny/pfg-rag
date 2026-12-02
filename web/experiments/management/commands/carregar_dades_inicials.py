@@ -9,7 +9,6 @@ Es pot executar tantes vegades com calgui: no duplica cap registre.
     python manage.py carregar_dades_inicials --bateria ../evaluation/bateria/preguntes_v1.json
 """
 
-import hashlib
 import json
 from datetime import date
 from pathlib import Path
@@ -18,8 +17,8 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from experiments import serveis
-from experiments.models import Bateria, Corpus, Document, ModelLLM, Pregunta, Projecte
+from experiments import carrega
+from experiments.models import Bateria, ModelLLM, Pregunta, Projecte
 
 ARREL = Path(settings.BASE_DIR).parent
 BATERIA_PER_DEFECTE = ARREL / "evaluation" / "bateria" / "preguntes_v1.json"
@@ -30,15 +29,6 @@ DESCRIPCIO_PROJECTE = (
     "Comparació de models de llenguatge grans externs i petits locals en un sistema RAG "
     "sobre documentació tècnica de Django, Django REST framework, Vue, Quasar i Docker."
 )
-
-
-def hash_fitxer(ruta):
-    """Resum SHA-256 del contingut d'un fitxer, per detectar si canvia."""
-    resum = hashlib.sha256()
-    with open(ruta, "rb") as f:
-        for bloc in iter(lambda: f.read(65536), b""):
-            resum.update(bloc)
-    return resum.hexdigest()
 
 
 class Command(BaseCommand):
@@ -65,32 +55,11 @@ class Command(BaseCommand):
         return projecte
 
     def carregar_corpus(self, projecte, temps_indexacio):
-        parametres = serveis.parametres_corpus()
-        total, per_fitxer, data_index = serveis.estat_index()
-
-        valors = {**parametres, "num_fragments": total, "data_indexacio": data_index}
-        if temps_indexacio is not None:
-            valors["temps_indexacio_s"] = temps_indexacio
-        corpus, _ = Corpus.objects.update_or_create(
-            projecte=projecte, nom=parametres["colleccio_chroma"], defaults=valors
-        )
-
-        for ruta_relativa, num_fragments in sorted(per_fitxer.items()):
-            ruta = serveis.ruta_document(ruta_relativa)
-            if not ruta.exists():
-                raise CommandError(f"El fitxer {ruta_relativa} és a l'índex però no al corpus.")
-            Document.objects.update_or_create(
-                corpus=corpus, ruta_relativa=ruta_relativa,
-                defaults={
-                    "font": ruta_relativa.split("/", 1)[0],
-                    "hash": hash_fitxer(ruta),
-                    "num_fragments": num_fragments,
-                },
-            )
-
-        self.stdout.write(
-            f"Corpus: {corpus} amb {len(per_fitxer)} documents i {total} fragments"
-        )
+        try:
+            corpus, documents = carrega.registrar_corpus(projecte, temps_indexacio)
+        except FileNotFoundError as e:
+            raise CommandError(str(e))
+        self.stdout.write(f"Corpus: {corpus} amb {documents} documents i {corpus.num_fragments} fragments")
         return corpus
 
     def carregar_models(self):

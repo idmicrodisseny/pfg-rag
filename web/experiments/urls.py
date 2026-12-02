@@ -1,11 +1,15 @@
 from django.urls import path
 
-from . import views
+from . import views, views_gestio
 
 app_name = "experiments"
 
 urlpatterns = [
-    path("", views.llista_experiments, name="llista"),
+    path("", views_gestio.inici, name="llista"),
+    path("projecte/<int:pk>/", views_gestio.projecte, name="projecte"),
+    path("projecte/<int:pk>/corpus/", views_gestio.corpus, name="corpus"),
+    path("projecte/<int:pk>/experiment/nou/", views_gestio.experiment_nou, name="experiment_nou"),
+    path("experiment/<int:pk>/execucio/", views_gestio.execucio, name="execucio"),
     path("experiment/<int:pk>/", views.detall_experiment, name="experiment"),
     path("experiment/<int:pk>/pregunta/<str:codi>/", views.detall_pregunta, name="pregunta"),
     path("experiment/<int:pk>/exportar.<str:format>", views.exportar, name="exportar"),

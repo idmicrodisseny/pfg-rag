@@ -1,13 +1,36 @@
 {% extends "experiments/base.html" %}
 {% block contingut %}
-<h1>Experiments</h1>
+<h1>Projectes</h1>
 <table>
-  <tr><th>#</th><th>Nom</th><th>Bateria</th><th>Models</th><th class="n">Execucions</th><th>Estat</th><th>Inici</th></tr>
+  <tr><th>Projecte</th><th>Corpus</th><th class="n">Experiments</th><th>Creat</th></tr>
+  {% for p in projectes %}
+  <tr>
+    <td><a href="{% url 'experiments:projecte' p.pk %}">{{ p.nom }}</a>{% if p.descripcio %}<br><span class="meta">{{ p.descripcio|truncatechars:120 }}</span>{% endif %}</td>
+    <td>{% for c in p.corpus.all %}<a href="{% url 'experiments:corpus' p.pk %}">{{ c.nom }}</a> <span class="meta">({{ c.num_fragments }} fragments)</span>{% empty %}<span class="meta">sense corpus</span>{% endfor %}</td>
+    <td class="n">{{ p.experiments.count }}</td>
+    <td>{{ p.data_creacio|date:"d/m/Y" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<details style="margin-top:.6rem"><summary><strong>Crear un projecte nou</strong></summary>
+  <form method="post" class="targeta" style="margin-top:.5rem">
+    {% csrf_token %}
+    <p><label>Nom<br>{{ form.nom }}</label></p>
+    <p><label>Descripció<br>{{ form.descripcio }}</label></p>
+    <p><label>{{ form.usar_corpus }} {{ form.usar_corpus.label }}</label></p>
+    {{ form.non_field_errors }}{{ form.nom.errors }}
+    <button class="boto" type="submit">Crear el projecte</button>
+  </form>
+</details>
+
+<h2>Experiments</h2>
+<table>
+  <tr><th>#</th><th>Nom</th><th>Projecte</th><th>Models</th><th class="n">Execucions</th><th>Estat</th><th>Inici</th></tr>
   {% for e, fetes, previstes in files %}
   <tr>
     <td>{{ e.pk }}</td>
-    <td><a href="{% url 'experiments:experiment' e.pk %}">{{ e.nom }}</a></td>
-    <td>{{ e.bateria }}</td>
+    <td><a href="{% url 'experiments:experiment' e.pk %}">{{ e.nom }}</a> · <a class="meta" href="{% url 'experiments:execucio' e.pk %}">execució</a></td>
+    <td>{{ e.projecte }}</td>
     <td>{% for m in e.models_llm.all %}{{ m.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
     <td class="n">{{ fetes }} / {{ previstes }}</td>
     <td><span class="etiqueta {% if e.estat == 'acabat' %}ok{% elif e.estat == 'error' %}err{% else %}avis{% endif %}">{{ e.get_estat_display }}</span></td>

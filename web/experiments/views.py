@@ -1,8 +1,7 @@
 """Pantalles de consulta dels resultats (només lectura).
 
-Aquestes vistes no executen res: llegeixen el registre. L'execució dels
-experiments es fa amb l'ordre executar_experiment o, més endavant, des de la
-pantalla de configuració i execució.
+Aquestes vistes no executen res: llegeixen el registre. La creació i
+l'execució dels experiments són a views_gestio.py.
 """
 
 import csv
@@ -13,12 +12,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from . import grafics, resultats, revisio
 from .models import Avaluacio, Execucio, Experiment, Pregunta, RevisioManual
-
-
-def llista_experiments(request):
-    experiments = Experiment.objects.select_related("projecte", "bateria").prefetch_related("models_llm")
-    files = [(e, *resultats.progres(e)) for e in experiments]
-    return render(request, "experiments/llista.html", {"files": files})
 
 
 def detall_experiment(request, pk):

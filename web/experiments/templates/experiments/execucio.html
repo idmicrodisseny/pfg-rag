@@ -1,0 +1,36 @@
+{% extends "experiments/base.html" %}
+{% block capcalera %}{% if refrescar %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
+{% block titol %}Execució · {{ experiment.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:projecte' experiment.projecte.pk %}">← {{ experiment.projecte }}</a> ·
+  <a href="{% url 'experiments:experiment' experiment.pk %}">Resultats de l'experiment</a></p>
+<h1>Execució: {{ experiment.nom }}
+  <span class="etiqueta {% if experiment.estat == 'acabat' %}ok{% elif experiment.estat == 'error' %}err{% else %}avis{% endif %}">{{ experiment.get_estat_display }}</span></h1>
+<p class="meta">{{ experiment.bateria }} · {% for m in experiment.models_llm.all %}{{ m.nom }}{% if not forloop.last %}, {% endif %}{% endfor %} ·
+  {{ experiment.repeticions }} repeticions · k = {{ experiment.k }}</p>
+
+<div class="graella">
+  <div class="targeta">
+    <h3>1. Generar les respostes</h3>
+    <p>{{ fetes }} de {{ previstes }} execucions fetes.</p>
+    <p class="meta">Abans de llançar-la: Ollama en marxa, portàtil endollat i res més obert. Si s'interromp, es reprèn on s'havia quedat.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="accio" value="executar">
+      <button class="boto" type="submit" {% if executant or avaluant or fetes == previstes %}disabled{% endif %}>
+        {% if fetes %}Reprendre l'execució{% else %}Executar l'experiment{% endif %}</button>
+      {% if executant %}<span class="etiqueta avis">en marxa</span>{% endif %}</form>
+  </div>
+  <div class="targeta">
+    <h3>2. Avaluar amb el jutge</h3>
+    <p>{{ avaluades }} de {{ respostes }} respostes avaluades.</p>
+    <p class="meta">Fidelitat i rellevància amb DeepSeek. Més barat fora de les hores punta (de 7 a 11 h).</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="accio" value="avaluar">
+      <button class="boto" type="submit" {% if executant or avaluant or not respostes or avaluades == respostes %}disabled{% endif %}>Avaluar les respostes</button>
+      {% if avaluant %}<span class="etiqueta avis">en marxa</span>{% endif %}</form>
+  </div>
+</div>
+{% if refrescar %}<p class="meta">La pàgina s'actualitza sola cada 10 segons.</p>{% endif %}
+{% if linies_exec %}<h3>Última execució</h3><pre class="registre">{{ linies_exec|join:"
+" }}</pre>{% endif %}
+{% if linies_aval %}<h3>Última avaluació</h3><pre class="registre">{{ linies_aval|join:"
+" }}</pre>{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "experiments/base.html" %}
+{% block titol %}{{ projecte.nom }}{% endblock %}
+{% block contingut %}
+<p class="meta"><a href="{% url 'experiments:llista' %}">← Inici</a></p>
+<h1>{{ projecte.nom }}</h1>
+{% if projecte.descripcio %}<p>{{ projecte.descripcio }}</p>{% endif %}
+
+<h2>Corpus</h2>
+{% if corpus %}
+<p><a href="{% url 'experiments:corpus' projecte.pk %}">{{ corpus.nom }}</a> · {{ corpus.documents.count }} documents ·
+  {{ corpus.num_fragments }} fragments · indexat el {{ corpus.data_indexacio|date:"d/m/Y H:i"|default:"–" }}</p>
+{% else %}<p class="meta">Aquest projecte no té corpus.</p>{% endif %}
+
+<h2>Experiments</h2>
+<p><a class="boto" href="{% url 'experiments:experiment_nou' projecte.pk %}">Configurar un experiment nou</a></p>
+<table>
+  <tr><th>#</th><th>Nom</th><th class="n">Execucions</th><th>Estat</th><th></th></tr>
+  {% for e, fetes, previstes in experiments %}
+  <tr>
+    <td>{{ e.pk }}</td><td><a href="{% url 'experiments:experiment' e.pk %}">{{ e.nom }}</a></td>
+    <td class="n">{{ fetes }} / {{ previstes }}</td>
+    <td>{{ e.get_estat_display }}</td>
+    <td><a href="{% url 'experiments:execucio' e.pk %}">Execució</a> · <a href="{% url 'experiments:experiment' e.pk %}">Resultats</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="5" class="meta">Encara no hi ha cap experiment.</td></tr>{% endfor %}
+</table>
+{% endblock %}
