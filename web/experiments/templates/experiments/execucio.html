@@ -2,12 +2,12 @@
 {% block capcalera %}{% if refrescar %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
 {% block titol %}Execució · {{ experiment.nom }}{% endblock %}
 {% block contingut %}
-<p class="meta"><a href="{% url 'experiments:projecte' experiment.projecte.pk %}">← {{ experiment.projecte }}</a> ·
-  <a href="{% url 'experiments:experiment' experiment.pk %}">Resultats de l'experiment</a></p>
+<p class="meta"><a href="{% url 'experiments:projecte' experiment.projecte.pk %}">← {{ experiment.projecte }}</a></p>
 <h1>Execució: {{ experiment.nom }}
   <span class="etiqueta {% if experiment.estat == 'acabat' %}ok{% elif experiment.estat == 'error' %}err{% else %}avis{% endif %}">{{ experiment.get_estat_display }}</span></h1>
 <p class="meta">{{ experiment.bateria }} · {% for m in experiment.models_llm.all %}{{ m.nom }}{% if not forloop.last %}, {% endif %}{% endfor %} ·
   {{ experiment.repeticions }} repeticions · k = {{ experiment.k }}</p>
+<p><a class="boto principal" href="{% url 'experiments:experiment' experiment.pk %}">Veure els resultats →</a></p>
 
 <div class="graella">
   <div class="targeta">

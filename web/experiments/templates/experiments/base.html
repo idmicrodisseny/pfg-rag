@@ -38,6 +38,7 @@
   .missatge { padding: .5rem .8rem; border-radius: .3rem; margin-bottom: .8rem; }
   .missatge.success { background: #e3f3e6; } .missatge.error { background: #fbe4e4; }
   form p { margin: .5rem 0; } input[type=text], textarea, select { font: inherit; padding: .3rem; }
+  .boto.principal { background: var(--accent); color: white; font-weight: 600; padding: .45rem 1.1rem; }
   button.boto { background: white; cursor: pointer; font: inherit; }
   button.boto:disabled { opacity: .5; cursor: default; }
   pre.registre { background: #1d2329; color: #e8eaed; padding: .6rem .8rem; border-radius: .3rem; font-size: .8rem; white-space: pre-wrap; }
@@ -47,14 +48,11 @@
 <header><a href="{% url 'experiments:llista' %}">Comparativa de models grans i petits amb RAG</a></header>
 <div class="cos">
 <nav class="menu">
-  <h4>General</h4>
   <a href="{% url 'experiments:llista' %}" {% if request.resolver_match.url_name == 'llista' %}class="actiu"{% endif %}>Inici</a>
-  {% for p in menu_projectes %}
-  <div class="projecte">{{ p.nom|truncatechars:28 }}</div>
-  <a href="{% url 'experiments:projecte' p.pk %}" {% if request.resolver_match.url_name == 'projecte' and request.resolver_match.kwargs.pk == p.pk %}class="actiu"{% endif %}>Experiments</a>
-  <a href="{% url 'experiments:experiment_nou' p.pk %}" {% if request.resolver_match.url_name == 'experiment_nou' and request.resolver_match.kwargs.pk == p.pk %}class="actiu"{% endif %}>Configurar experiment</a>
-  <a href="{% url 'experiments:consulta' p.pk %}" {% if request.resolver_match.url_name == 'consulta' and request.resolver_match.kwargs.pk == p.pk %}class="actiu"{% endif %}>Consulta individual</a>
-  <a href="{% url 'experiments:corpus' p.pk %}" {% if request.resolver_match.url_name == 'corpus' and request.resolver_match.kwargs.pk == p.pk %}class="actiu"{% endif %}>Corpus</a>
+  <h4>Experiments</h4>
+  {% for e in menu_experiments %}
+  <a href="{% url 'experiments:experiment' e.pk %}" title="{{ e.nom }}" {% if request.resolver_match.url_name in pantalles_experiment and request.resolver_match.kwargs.pk == e.pk %}class="actiu"{% endif %}>{{ e.nom|truncatechars:30 }}</a>
+  {% empty %}<p class="meta">Encara no n'hi ha cap.</p>
   {% endfor %}
   <h4>Administració</h4>
   <a href="/admin/">Registre (admin de Django)</a>

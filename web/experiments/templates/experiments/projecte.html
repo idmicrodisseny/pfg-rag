@@ -21,7 +21,7 @@
     <td>{{ e.pk }}</td><td><a href="{% url 'experiments:experiment' e.pk %}">{{ e.nom }}</a></td>
     <td class="n">{{ fetes }} / {{ previstes }}</td>
     <td>{{ e.get_estat_display }}</td>
-    <td><a href="{% url 'experiments:execucio' e.pk %}">Execució</a> · <a href="{% url 'experiments:experiment' e.pk %}">Resultats</a></td>
+    <td><a class="boto principal" href="{% url 'experiments:experiment' e.pk %}">Veure resultats</a> <a class="boto" href="{% url 'experiments:execucio' e.pk %}">Execució</a></td>
   </tr>
   {% empty %}<tr><td colspan="5" class="meta">Encara no hi ha cap experiment.</td></tr>{% endfor %}
 </table>
