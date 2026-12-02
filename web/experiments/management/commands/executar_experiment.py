@@ -30,7 +30,9 @@ def commit_actual():
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=arrel,
                                 capture_output=True, text=True, check=True).stdout.strip()
-        canvis = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=arrel,
+        # El registre és el resultat que s'està generant: no compta com a canvi del codi
+        canvis = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--",
+                                 ".", ":!data/registre.sqlite3"], cwd=arrel,
                                 capture_output=True, text=True, check=True).stdout.strip()
         return commit + ("+canvis" if canvis else "")
     except (OSError, subprocess.CalledProcessError):
