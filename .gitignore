@@ -21,3 +21,5 @@ results/*.txt
 
 # Còpia dels repositoris originals del corpus (sparse-checkout); el corpus es versiona com a fitxers
 corpus/_git_fonts/
+
+corpus/raw/
