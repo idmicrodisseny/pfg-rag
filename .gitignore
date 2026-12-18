@@ -23,3 +23,6 @@ results/*.txt
 corpus/_git_fonts/
 
 corpus/raw/
+
+results/*.txt*
+docs/Memoria_TFG_esborrany.*

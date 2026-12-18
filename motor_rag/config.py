@@ -15,7 +15,8 @@ COLLECCIO = "corpus_v1"
 MODEL_EMBEDDINGS = "intfloat/multilingual-e5-base"
 PREFIX_PASSATGE = "passage: "
 PREFIX_CONSULTA = "query: "
-# Indexació: tots els fragments, amb la GPU. "cuda" al portàtil del TFG (NVIDIA);
+
+# Indexació: tots els fragments, amb la GPU. "cuda" al portàtil;
 # en un Mac amb Apple Silicon es pot posar DISPOSITIU_INDEXACIO=mps al .env
 DISPOSITIU = os.getenv("DISPOSITIU_INDEXACIO", "cuda")
 # Consultes: una pregunta cada vegada, a la CPU, perquè el model d'embeddings
